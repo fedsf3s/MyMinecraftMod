@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,repaired=false": {
+      "model": "broken_generator:block/generator_broken"
+    },
+    "facing=north,repaired=true": {
+      "model": "broken_generator:block/generator_repaired"
+    },
+    "facing=east,repaired=false": {
+      "model": "broken_generator:block/generator_broken",
+      "y": 90
+    },
+    "facing=east,repaired=true": {
+      "model": "broken_generator:block/generator_repaired",
+      "y": 90
+    },
+    "facing=south,repaired=false": {
+      "model": "broken_generator:block/generator_broken",
+      "y": 180
+    },
+    "facing=south,repaired=true": {
+      "model": "broken_generator:block/generator_repaired",
+      "y": 180
+    },
+    "facing=west,repaired=false": {
+      "model": "broken_generator:block/generator_broken",
+      "y": 270
+    },
+    "facing=west,repaired=true": {
+      "model": "broken_generator:block/generator_repaired",
+      "y": 270
+    }
+  }
+}

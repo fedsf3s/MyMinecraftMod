@@ -1,0 +1,5 @@
+{
+  "block.broken_generator.broken_generator": "Broken Generator",
+  "message.broken_generator.repaired": "Generator repaired!",
+  "message.broken_generator.already_repaired": "The generator is already running."
+}

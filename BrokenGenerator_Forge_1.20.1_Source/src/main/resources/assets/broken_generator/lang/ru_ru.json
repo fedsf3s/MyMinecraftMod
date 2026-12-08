@@ -1,0 +1,5 @@
+{
+  "block.broken_generator.broken_generator": "Сломанный генератор",
+  "message.broken_generator.repaired": "Генератор отремонтирован!",
+  "message.broken_generator.already_repaired": "Генератор уже работает."
+}

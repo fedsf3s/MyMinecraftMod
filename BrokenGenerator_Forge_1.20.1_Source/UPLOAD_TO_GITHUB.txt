@@ -1,0 +1,11 @@
+Как добавить проект в MyMinecraftMod
+
+1. Распакуй BrokenGenerator_Forge_1.20.1_Source.zip.
+2. Открой https://github.com/fedsf3s/MyMinecraftMod.
+3. Нажми Add file -> Upload files.
+4. Перетащи содержимое распакованной папки BrokenGenerator на страницу (включая папки src и .github).
+   Не загружай сам ZIP как один файл.
+5. Внизу нажми Commit changes.
+
+После добавления исходников открой вкладку Actions. Там должен запуститься workflow Build Forge Mod.
+Если сборка завершится успешно, скачай артефакт BrokenGenerator-1.0.0 — внутри будет JAR.
