@@ -92,6 +92,7 @@ public final class RoomManager {
             return;
         }
         room.choice = choice;
+        if ("random".equals(choice)) room.killerUuid = null;
         broadcast(room, "Тип маньяка: " + displayKiller(choice));
     }
 
