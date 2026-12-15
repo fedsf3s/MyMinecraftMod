@@ -9,6 +9,8 @@
   "item.maniac.pennywise_spawn_egg": "Pennywise Spawn Egg",
   "item.maniac.generator": "Broken Generator",
   "block.maniac.generator": "Generator",
+  "block.maniac.bear_trap": "Bear Trap",
+  "block.maniac.fake_generator": "Fake Generator",
   "entity.maniac.nun": "The Nun",
   "entity.maniac.pennywise": "Pennywise"
 }

@@ -9,6 +9,8 @@
   "item.maniac.pennywise_spawn_egg": "Яйцо призыва Пеннивайза",
   "item.maniac.generator": "Сломанный генератор",
   "block.maniac.generator": "Генератор",
+  "block.maniac.bear_trap": "Капкан",
+  "block.maniac.fake_generator": "Фальшивый генератор",
   "entity.maniac.nun": "Монашка",
   "entity.maniac.pennywise": "Пеннивайз"
 }
