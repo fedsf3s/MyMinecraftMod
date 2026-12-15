@@ -15,6 +15,8 @@ import org.lwjgl.glfw.GLFW;
 public final class ClientInputEvents {
     public static final KeyMapping OPEN_LOBBY = new KeyMapping(
             "key.maniac.open_lobby", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_TAB, "key.categories.maniac");
+    public static final KeyMapping OPEN_CHAT = new KeyMapping(
+            "key.maniac.open_round_chat", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, "key.categories.maniac");
     public static final KeyMapping ABILITY_TRAP = new KeyMapping(
             "key.maniac.ability_trap", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.maniac");
     public static final KeyMapping ABILITY_INVIS = new KeyMapping(
@@ -32,6 +34,9 @@ public final class ClientInputEvents {
         if (OPEN_LOBBY.consumeClick() && mc.player != null && mc.screen == null) {
             mc.setScreen(new LobbyScreen());
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.LobbyActionPacket("LIST", ""));
+        }
+        if (OPEN_CHAT.consumeClick() && mc.player != null && mc.screen == null) {
+            mc.setScreen(new RoundChatScreen());
         }
         if (mc.player != null && mc.screen == null) {
             if (ABILITY_TRAP.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(0));
