@@ -1,11 +1,12 @@
 package com.maniac.block;
 
+import com.maniac.item.FuelCanItem;
 import com.maniac.registry.ModItems;
 import com.maniac.world.GeneratorProgressData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -38,30 +39,45 @@ public class GeneratorBlock extends Block {
                                   InteractionHand hand, BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
         if (!level.isClientSide) {
-            if (!state.getValue(FUELED) && held.is(ModItems.FUEL_CAN.get())) {
-                if (!player.getAbilities().instabuild) held.shrink(1);
-                level.setBlock(pos, state.setValue(FUELED, true), 3);
-                player.displayClientMessage(Component.literal("Канистра залита. Теперь нужны детали генератора."), true);
-            } else if (state.getValue(FUELED) && !state.getValue(REPAIRED)
-                    && held.is(ModItems.GENERATOR_PART.get())) {
-                if (!player.getAbilities().instabuild) held.shrink(1);
-                level.setBlock(pos, state.setValue(REPAIRED, true).setValue(RUNNING, true), 3);
-                announceGeneratorProgress(level, pos);
-            } else if (state.getValue(REPAIRED)) {
+            if (state.getValue(REPAIRED)) {
                 BlockState next = state.cycle(RUNNING);
                 level.setBlock(pos, next, 3);
                 player.displayClientMessage(Component.literal(
                         next.getValue(RUNNING) ? "Генератор работает." : "Генератор остановлен."), true);
-            } else if (!state.getValue(FUELED)) {
-                player.displayClientMessage(Component.literal("Генератор сломан. Сначала залейте канистру."), true);
+            } else if (held.is(ModItems.FUEL_CAN.get())) {
+                if (!(level instanceof ServerLevel serverLevel)) return InteractionResult.CONSUME;
+                int canPercent = FuelCanItem.getFuelPercent(held);
+                int current = GeneratorProgressData.get(serverLevel).getFuelPercent(serverLevel, pos);
+                if (current >= 100) {
+                    player.displayClientMessage(Component.literal("Генератор уже заправлен на 100%."), true);
+                    return InteractionResult.CONSUME;
+                }
+                if (canPercent <= 0) {
+                    player.displayClientMessage(Component.literal("Канистра пустая. В ней 0% топлива."), true);
+                    return InteractionResult.CONSUME;
+                }
+                int used = Math.min(25, Math.min(canPercent, 100 - current));
+                int filled = GeneratorProgressData.get(serverLevel).addFuelPercent(serverLevel, pos, used);
+                FuelCanItem.setFuelPercent(held, canPercent - used);
+                if (filled >= 100) {
+                    level.setBlock(pos, state.setValue(FUELED, true), 3);
+                    player.displayClientMessage(Component.literal(
+                            "Генератор заправлен: 100%! Зажми Shift и нажми ПКМ для ремонта."), true);
+                } else {
+                    player.displayClientMessage(Component.literal("Заправка генератора: " + filled + "% / 100%"), true);
+                }
+            } else if (state.getValue(FUELED)) {
+                player.displayClientMessage(Component.literal(
+                        "Зажми Shift и нажми ПКМ, чтобы начать ремонт мини-игрой."), true);
             } else {
-                player.displayClientMessage(Component.literal("Нужна деталь генератора."), true);
+                player.displayClientMessage(Component.literal(
+                        "Генератор пустой. Заправляй его канистрой — по 25% за раз."), true);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static void announceGeneratorProgress(Level level, BlockPos pos) {
+    public static void announceGeneratorProgress(Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel serverLevel)) return;
         GeneratorProgressData progress = GeneratorProgressData.get(serverLevel);
         if (!progress.markCompleted(serverLevel, pos)) return;

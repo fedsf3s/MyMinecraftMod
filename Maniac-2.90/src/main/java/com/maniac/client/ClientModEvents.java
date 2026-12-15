@@ -19,13 +19,11 @@ public final class ClientModEvents {
         event.registerLayerDefinition(NunModel.LAYER_LOCATION, NunModel::createBodyLayer);
         event.registerLayerDefinition(PennywiseModel.LAYER_LOCATION, PennywiseModel::createBodyLayer);
     }
-
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.NUN.get(), NunRenderer::new);
         event.registerEntityRenderer(ModEntities.PENNYWISE.get(), PennywiseRenderer::new);
     }
-
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(ClientInputEvents.OPEN_LOBBY);
@@ -35,6 +33,5 @@ public final class ClientModEvents {
         event.register(ClientInputEvents.ABILITY_GRAB);
         event.register(ClientInputEvents.ABILITY_FAKE);
     }
-
     private ClientModEvents() {}
 }

@@ -13,8 +13,9 @@ import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = ManiacMod.MODID, value = Dist.CLIENT)
 public final class ClientInputEvents {
+    // TAB is reserved for vanilla's online server player list. Maniac lobby uses O.
     public static final KeyMapping OPEN_LOBBY = new KeyMapping(
-            "key.maniac.open_lobby", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_TAB, "key.categories.maniac");
+            "key.maniac.open_lobby", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.maniac");
     public static final KeyMapping OPEN_CHAT = new KeyMapping(
             "key.maniac.open_round_chat", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, "key.categories.maniac");
     public static final KeyMapping ABILITY_TRAP = new KeyMapping(
@@ -30,7 +31,6 @@ public final class ClientInputEvents {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
-
         if (OPEN_LOBBY.consumeClick() && mc.player != null && mc.screen == null) {
             mc.setScreen(new LobbyScreen());
             ModNetwork.CHANNEL.sendToServer(new ModNetwork.LobbyActionPacket("LIST", ""));
@@ -45,6 +45,5 @@ public final class ClientInputEvents {
             if (ABILITY_FAKE.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(3));
         }
     }
-
     private ClientInputEvents() {}
 }

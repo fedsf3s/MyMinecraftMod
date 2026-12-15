@@ -1,9 +1,12 @@
 package com.maniac.network;
 
 import com.maniac.ManiacMod;
+import com.maniac.client.GeneratorRepairScreen;
 import com.maniac.client.LobbyScreen;
+import com.maniac.events.GeneratorRepairHandler;
 import com.maniac.events.KillerAbilityManager;
 import com.maniac.room.RoomManager;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,7 +15,6 @@ import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
-
 import java.util.function.Supplier;
 
 public final class ModNetwork {
@@ -24,17 +26,19 @@ public final class ModNetwork {
 
     public static void register() {
         CHANNEL.messageBuilder(LobbyActionPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(LobbyActionPacket::encode).decoder(LobbyActionPacket::new)
-                .consumerMainThread(LobbyActionPacket::handle).add();
+                .encoder(LobbyActionPacket::encode).decoder(LobbyActionPacket::new).consumerMainThread(LobbyActionPacket::handle).add();
         CHANNEL.messageBuilder(LobbyStatePacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(LobbyStatePacket::encode).decoder(LobbyStatePacket::new)
-                .consumerMainThread(LobbyStatePacket::handle).add();
+                .encoder(LobbyStatePacket::encode).decoder(LobbyStatePacket::new).consumerMainThread(LobbyStatePacket::handle).add();
         CHANNEL.messageBuilder(AbilityPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(AbilityPacket::encode).decoder(AbilityPacket::new)
-                .consumerMainThread(AbilityPacket::handle).add();
+                .encoder(AbilityPacket::encode).decoder(AbilityPacket::new).consumerMainThread(AbilityPacket::handle).add();
         CHANNEL.messageBuilder(RoundChatPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(RoundChatPacket::encode).decoder(RoundChatPacket::new)
-                .consumerMainThread(RoundChatPacket::handle).add();
+                .encoder(RoundChatPacket::encode).decoder(RoundChatPacket::new).consumerMainThread(RoundChatPacket::handle).add();
+        CHANNEL.messageBuilder(RequestRepairPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(RequestRepairPacket::encode).decoder(RequestRepairPacket::new).consumerMainThread(RequestRepairPacket::handle).add();
+        CHANNEL.messageBuilder(RepairGameStartPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(RepairGameStartPacket::encode).decoder(RepairGameStartPacket::new).consumerMainThread(RepairGameStartPacket::handle).add();
+        CHANNEL.messageBuilder(CompleteRepairPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(CompleteRepairPacket::encode).decoder(CompleteRepairPacket::new).consumerMainThread(CompleteRepairPacket::handle).add();
     }
 
     public static void sendState(ServerPlayer player, String message, String roomCode,
@@ -43,18 +47,17 @@ public final class ModNetwork {
                 new LobbyStatePacket(message, roomCode, choice, host, roomList, members));
     }
 
+    public static void sendRepairStart(ServerPlayer player, BlockPos pos, int type,
+                                       int a, int b, int c, int token) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new RepairGameStartPacket(pos, type, a, b, c, token));
+    }
+
     public static class LobbyActionPacket {
-        private final String action;
-        private final String value;
+        private final String action, value;
         public LobbyActionPacket(String action, String value) { this.action = action; this.value = value; }
-        public LobbyActionPacket(FriendlyByteBuf buffer) {
-            action = buffer.readUtf(32);
-            value = buffer.readUtf(64);
-        }
-        public void encode(FriendlyByteBuf buffer) {
-            buffer.writeUtf(action, 32);
-            buffer.writeUtf(value, 64);
-        }
+        public LobbyActionPacket(FriendlyByteBuf buffer) { action = buffer.readUtf(32); value = buffer.readUtf(64); }
+        public void encode(FriendlyByteBuf buffer) { buffer.writeUtf(action, 32); buffer.writeUtf(value, 64); }
         public void handle(Supplier<NetworkEvent.Context> supplier) {
             NetworkEvent.Context context = supplier.get();
             context.enqueueWork(() -> {
@@ -68,8 +71,7 @@ public final class ModNetwork {
     public static class LobbyStatePacket {
         private final String message, roomCode, choice, roomList, members;
         private final boolean host;
-        public LobbyStatePacket(String message, String roomCode, String choice, boolean host,
-                                String roomList, String members) {
+        public LobbyStatePacket(String message, String roomCode, String choice, boolean host, String roomList, String members) {
             this.message = message; this.roomCode = roomCode; this.choice = choice;
             this.host = host; this.roomList = roomList; this.members = members;
         }
@@ -118,5 +120,63 @@ public final class ModNetwork {
         }
     }
 
+    public static class RequestRepairPacket {
+        private final BlockPos pos;
+        public RequestRepairPacket(BlockPos pos) { this.pos = pos; }
+        public RequestRepairPacket(FriendlyByteBuf buffer) { pos = buffer.readBlockPos(); }
+        public void encode(FriendlyByteBuf buffer) { buffer.writeBlockPos(pos); }
+        public void handle(Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> {
+                ServerPlayer player = context.getSender();
+                if (player != null) GeneratorRepairHandler.request(player, pos);
+            });
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static class RepairGameStartPacket {
+        private final BlockPos pos;
+        private final int type, a, b, c, token;
+        public RepairGameStartPacket(BlockPos pos, int type, int a, int b, int c, int token) {
+            this.pos = pos; this.type = type; this.a = a; this.b = b; this.c = c; this.token = token;
+        }
+        public RepairGameStartPacket(FriendlyByteBuf buffer) {
+            pos = buffer.readBlockPos(); type = buffer.readInt();
+            a = buffer.readInt(); b = buffer.readInt(); c = buffer.readInt(); token = buffer.readInt();
+        }
+        public void encode(FriendlyByteBuf buffer) {
+            buffer.writeBlockPos(pos); buffer.writeInt(type); buffer.writeInt(a); buffer.writeInt(b); buffer.writeInt(c); buffer.writeInt(token);
+        }
+        public void handle(Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> net.minecraft.client.Minecraft.getInstance().setScreen(
+                    new GeneratorRepairScreen(pos, type, a, b, c, token)));
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static class CompleteRepairPacket {
+        private final BlockPos pos;
+        private final int type, a, b, c, token;
+        public CompleteRepairPacket(BlockPos pos, int type, int a, int b, int c, int token) {
+            this.pos = pos; this.type = type; this.a = a; this.b = b; this.c = c; this.token = token;
+        }
+        public CompleteRepairPacket(FriendlyByteBuf buffer) {
+            pos = buffer.readBlockPos(); type = buffer.readInt();
+            a = buffer.readInt(); b = buffer.readInt(); c = buffer.readInt(); token = buffer.readInt();
+        }
+        public void encode(FriendlyByteBuf buffer) {
+            buffer.writeBlockPos(pos); buffer.writeInt(type); buffer.writeInt(a); buffer.writeInt(b); buffer.writeInt(c); buffer.writeInt(token);
+        }
+        public void handle(Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> {
+                ServerPlayer player = context.getSender();
+                if (player != null) GeneratorRepairHandler.complete(player, pos, type, a, b, c, token);
+            });
+            context.setPacketHandled(true);
+        }
+    }
     private ModNetwork() {}
 }
