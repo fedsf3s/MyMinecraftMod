@@ -4,8 +4,6 @@
 
 fill ~-60 ~-2 ~-50 ~60 ~-2 ~50 dirt
 fill ~-60 ~-1 ~-50 ~60 ~-1 ~50 grass_block
-fill ~-57 ~ ~-47 ~57 ~ ~47 coarse_dirt replace grass_block
-fill ~-58 ~ ~-48 ~58 ~ ~48 grass_block replace coarse_dirt
 
 # Outer fence and entrance road
 fill ~-56 ~ ~-44 ~56 ~2 ~-44 dark_oak_fence
