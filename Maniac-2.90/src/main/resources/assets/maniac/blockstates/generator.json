@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "running=false": { "model": "maniac:block/generator_off" },
+    "running=true": { "model": "maniac:block/generator_on" }
+  }
+}
