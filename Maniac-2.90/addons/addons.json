@@ -1,0 +1,48 @@
+{
+  "minecraft": "1.20.1",
+  "loader": "forge",
+  "forge": "47.4.29",
+  "addons": [
+    {
+      "name": "Simple Voice Chat",
+      "project_id": "9eGKb6K1",
+      "version_id": "S11m0QIb",
+      "version": "2.6.22",
+      "sides": ["client", "server"],
+      "purpose": "Voice chat, microphone and output device selection, per-player volume and voice distance"
+    },
+    {
+      "name": "AmbientSounds",
+      "project_id": "fM515JnW",
+      "version_id": "YOYpWGZg",
+      "version": "6.3.11",
+      "sides": ["client"],
+      "purpose": "Ambient environmental sounds"
+    },
+    {
+      "name": "Sound Physics Remastered",
+      "project_id": "qyVF9oeo",
+      "version_id": "qeWNOzYk",
+      "version": "1.4.10",
+      "release_type": "beta",
+      "sides": ["client", "server"],
+      "purpose": "Sound attenuation and reverberation through blocks"
+    },
+    {
+      "name": "Embeddium",
+      "project_id": "sk9rgfiA",
+      "version_id": "UTbfe5d1",
+      "version": "0.3.31",
+      "sides": ["client"],
+      "purpose": "Client rendering performance"
+    },
+    {
+      "name": "Oculus",
+      "project_id": "GchcoXML",
+      "version_id": "iQ1SwGc3",
+      "version": "1.8.0",
+      "sides": ["client"],
+      "purpose": "Shader support"
+    }
+  ]
+}
