@@ -1,0 +1,9 @@
+{
+  "item.maniac.flashlight": "Flashlight",
+  "item.maniac.medkit": "Medkit",
+  "item.maniac.bandage": "Bandage",
+  "item.maniac.nun_spawn_egg": "Nun Spawn Egg",
+  "item.maniac.generator": "Generator",
+  "block.maniac.generator": "Generator",
+  "entity.maniac.nun": "The Nun"
+}
