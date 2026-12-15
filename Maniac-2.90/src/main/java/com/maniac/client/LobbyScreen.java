@@ -34,7 +34,7 @@ public class LobbyScreen extends Screen {
     @Override
     protected void init() {
         int center = width / 2;
-        roomName = new EditBox(font, center - 112, 46, 220, 20, Component.literal("Название комнаты"));
+        roomName = new EditBox(font, center - 112, 46, 108, 20, Component.literal("Название комнаты"));
         roomName.setMaxLength(24);
         roomName.setValue("Комната Maniac");
         addRenderableWidget(roomName);
@@ -71,6 +71,13 @@ public class LobbyScreen extends Screen {
     }
 
     private void send(String action, String value) {
+        serverMessage = switch (action) {
+            case "CREATE" -> "Отправляю запрос на создание комнаты...";
+            case "JOIN" -> "Подключаюсь к комнате...";
+            case "START" -> "Отправляю запрос на старт раунда...";
+            case "KILLER_PLAYER" -> "Назначаю выбранного игрока...";
+            default -> "Отправляю запрос...";
+        };
         ModNetwork.CHANNEL.sendToServer(new ModNetwork.LobbyActionPacket(action, value));
     }
 
