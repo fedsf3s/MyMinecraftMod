@@ -29,6 +29,7 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(ClientInputEvents.OPEN_LOBBY);
+        event.register(ClientInputEvents.OPEN_CHAT);
         event.register(ClientInputEvents.ABILITY_TRAP);
         event.register(ClientInputEvents.ABILITY_INVIS);
         event.register(ClientInputEvents.ABILITY_GRAB);
