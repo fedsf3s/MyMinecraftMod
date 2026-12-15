@@ -3,6 +3,7 @@ package com.maniac.client;
 import com.maniac.ManiacMod;
 import com.maniac.client.model.NunModel;
 import com.maniac.client.renderer.NunRenderer;
+import com.maniac.client.renderer.PennywiseRenderer;
 import com.maniac.registry.ModEntities;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -19,6 +20,7 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.NUN.get(), NunRenderer::new);
+        event.registerEntityRenderer(ModEntities.PENNYWISE.get(), PennywiseRenderer::new);
     }
 
     private ClientModEvents() {}

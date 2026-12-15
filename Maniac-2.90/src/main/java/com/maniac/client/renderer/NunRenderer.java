@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class NunRenderer extends MobRenderer<NunEntity, NunModel> {
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation("minecraft", "textures/entity/zombie/zombie.png");
+            new ResourceLocation(ManiacMod.MODID, "textures/entity/nun.png");
 
     public NunRenderer(EntityRendererProvider.Context context) {
         super(context, new NunModel(context.bakeLayer(NunModel.LAYER_LOCATION)), 0.55F);

@@ -1,10 +1,12 @@
 package com.maniac.block;
 
+import com.maniac.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -13,26 +15,46 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class GeneratorBlock extends Block {
+    public static final BooleanProperty FUELED = BooleanProperty.create("fueled");
+    public static final BooleanProperty REPAIRED = BooleanProperty.create("repaired");
     public static final BooleanProperty RUNNING = BooleanProperty.create("running");
 
     public GeneratorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(this.stateDefinition.any().setValue(RUNNING, false));
+        registerDefaultState(this.stateDefinition.any()
+                .setValue(FUELED, false).setValue(REPAIRED, false).setValue(RUNNING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(RUNNING);
+        builder.add(FUELED, REPAIRED, RUNNING);
     }
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hit) {
+        ItemStack held = player.getItemInHand(hand);
         if (!level.isClientSide) {
-            BlockState next = state.cycle(RUNNING);
-            level.setBlock(pos, next, 3);
-            String message = next.getValue(RUNNING) ? "Генератор включён" : "Генератор выключен";
-            player.displayClientMessage(Component.literal(message), true);
+            if (!state.getValue(FUELED) && held.is(ModItems.FUEL_CAN.get())) {
+                if (!player.getAbilities().instabuild) held.shrink(1);
+                level.setBlock(pos, state.setValue(FUELED, true), 3);
+                player.displayClientMessage(Component.literal("Канистра залита. Теперь нужны детали генератора."), true);
+            } else if (state.getValue(FUELED) && !state.getValue(REPAIRED)
+                    && held.is(ModItems.GENERATOR_PART.get())) {
+                if (!player.getAbilities().instabuild) held.shrink(1);
+                BlockState repaired = state.setValue(REPAIRED, true).setValue(RUNNING, true);
+                level.setBlock(pos, repaired, 3);
+                player.displayClientMessage(Component.literal("Генератор отремонтирован и запущен!"), true);
+            } else if (state.getValue(REPAIRED)) {
+                BlockState next = state.cycle(RUNNING);
+                level.setBlock(pos, next, 3);
+                player.displayClientMessage(Component.literal(
+                        next.getValue(RUNNING) ? "Генератор работает." : "Генератор остановлен."), true);
+            } else if (!state.getValue(FUELED)) {
+                player.displayClientMessage(Component.literal("Генератор сломан. Сначала залейте канистру."), true);
+            } else {
+                player.displayClientMessage(Component.literal("Нужна деталь генератора."), true);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

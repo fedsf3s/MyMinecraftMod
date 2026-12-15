@@ -12,6 +12,7 @@ public final class ModEntityEvents {
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.NUN.get(), NunEntity.createAttributes().build());
+        event.put(ModEntities.PENNYWISE.get(), NunEntity.createAttributes().build());
     }
 
     private ModEntityEvents() {}

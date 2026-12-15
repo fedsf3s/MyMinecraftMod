@@ -15,20 +15,22 @@ public class ManiacMod {
 
     public ManiacMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-
         ModItems.ITEMS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModEntities.ENTITY_TYPES.register(modBus);
-
         modBus.addListener(this::addCreativeTabContent);
     }
 
     private void addCreativeTabContent(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ModItems.FLASHLIGHT);
+            event.accept(ModItems.CROWBAR);
             event.accept(ModItems.MEDKIT);
             event.accept(ModItems.BANDAGE);
+            event.accept(ModItems.FUEL_CAN);
+            event.accept(ModItems.GENERATOR_PART);
             event.accept(ModItems.NUN_SPAWN_EGG);
+            event.accept(ModItems.PENNYWISE_SPAWN_EGG);
             event.accept(ModItems.GENERATOR_ITEM);
         }
     }
