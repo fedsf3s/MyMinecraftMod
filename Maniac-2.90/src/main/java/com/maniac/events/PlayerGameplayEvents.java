@@ -25,7 +25,6 @@ public final class PlayerGameplayEvents {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         Player player = event.player;
         if (event.phase != TickEvent.Phase.END || player.level().isClientSide) return;
-
         CompoundTag data = player.getPersistentData();
         if (!data.contains(LIVES)) data.putInt(LIVES, 3);
         if (!data.contains(STAMINA)) data.putInt(STAMINA, 50);
@@ -33,45 +32,36 @@ public final class PlayerGameplayEvents {
         int stamina = data.getInt(STAMINA);
         if (player.isSprinting()) {
             if (player.tickCount % 3 == 0 && stamina > 0) stamina--;
-            if (stamina <= 0) {
-                stamina = 0;
-                player.setSprinting(false);
-            }
-        } else if (player.tickCount % 2 == 0 && stamina < 50) {
-            stamina++;
-        }
+            if (stamina <= 0) { stamina = 0; player.setSprinting(false); }
+        } else if (player.tickCount % 2 == 0 && stamina < 50) stamina++;
         data.putInt(STAMINA, stamina);
 
-        boolean holdingFlashlight = player.getMainHandItem().is(ModItems.FLASHLIGHT.get())
+        boolean holding = player.getMainHandItem().is(ModItems.FLASHLIGHT.get())
                 || player.getOffhandItem().is(ModItems.FLASHLIGHT.get());
-        if (data.getBoolean(FLASHLIGHT) && holdingFlashlight && player.tickCount % 4 == 0) {
-            updateFlashlightBlock(player, data);
-        } else if (!holdingFlashlight || !data.getBoolean(FLASHLIGHT)) {
-            removeFlashlightBlock(player, data);
+        if (data.getBoolean(FLASHLIGHT) && holding && player.tickCount % 4 == 0) {
+            updateLight(player, data);
+        } else if (!holding || !data.getBoolean(FLASHLIGHT)) {
+            removeLight(player, data);
         }
     }
 
-    private static void updateFlashlightBlock(Player player, CompoundTag data) {
+    private static void updateLight(Player player, CompoundTag data) {
         BlockPos next = player.blockPosition().above();
         if (data.contains(LIGHT_POS)) {
             BlockPos old = BlockPos.of(data.getLong(LIGHT_POS));
-            if (!old.equals(next) && player.level().getBlockState(old).is(Blocks.LIGHT)) {
+            if (!old.equals(next) && player.level().getBlockState(old).is(Blocks.LIGHT))
                 player.level().removeBlock(old, false);
-            }
         }
         if (player.level().isEmptyBlock(next)) {
-            player.level().setBlock(next,
-                    Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 12), 3);
+            player.level().setBlock(next, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 12), 3);
             data.putLong(LIGHT_POS, next.asLong());
         }
     }
 
-    private static void removeFlashlightBlock(Player player, CompoundTag data) {
+    private static void removeLight(Player player, CompoundTag data) {
         if (!data.contains(LIGHT_POS)) return;
         BlockPos old = BlockPos.of(data.getLong(LIGHT_POS));
-        if (player.level().getBlockState(old).is(Blocks.LIGHT)) {
-            player.level().removeBlock(old, false);
-        }
+        if (player.level().getBlockState(old).is(Blocks.LIGHT)) player.level().removeBlock(old, false);
         data.remove(LIGHT_POS);
     }
 
@@ -79,9 +69,9 @@ public final class PlayerGameplayEvents {
     public static void onPlayerDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide) {
             CompoundTag data = player.getPersistentData();
-            int lives = data.contains(LIVES) ? data.getInt(LIVES) : 3;
-            lives = Math.max(0, lives - 1);
+            int lives = Math.max(0, (data.contains(LIVES) ? data.getInt(LIVES) : 3) - 1);
             data.putInt(LIVES, lives);
+            if (lives == 0) data.putString("ManiacRole", "ELIMINATED");
             player.displayClientMessage(Component.literal("Осталось жизней: " + lives), false);
         }
     }
@@ -93,6 +83,8 @@ public final class PlayerGameplayEvents {
         newData.putInt(LIVES, oldData.contains(LIVES) ? oldData.getInt(LIVES) : 3);
         newData.putInt(STAMINA, 50);
         newData.putBoolean(FLASHLIGHT, false);
+        if (oldData.contains("ManiacRole")) newData.putString("ManiacRole", oldData.getString("ManiacRole"));
+        if (oldData.contains("ManiacKillerType")) newData.putString("ManiacKillerType", oldData.getString("ManiacKillerType"));
     }
 
     private PlayerGameplayEvents() {}

@@ -1,0 +1,185 @@
+package com.maniac.room;
+
+import com.maniac.network.ModNetwork;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+public final class RoomManager {
+    private static final Map<String, Room> ROOMS = new LinkedHashMap<>();
+    private static final Map<UUID, String> PLAYER_ROOMS = new LinkedHashMap<>();
+    private static MinecraftServer server;
+
+    public static void handle(ServerPlayer player, String action, String value) {
+        server = player.getServer();
+        switch (action) {
+            case "LIST" -> sendState(player, "Комнаты сервера", findRoom(player));
+            case "CREATE" -> createRoom(player, value);
+            case "JOIN" -> joinRoom(player, value);
+            case "KILLER" -> setKiller(player, value);
+            case "START" -> startRoom(player);
+            case "LEAVE" -> {
+                leaveRoom(player);
+                sendState(player, "Ты вышел из комнаты.", null);
+            }
+            default -> sendState(player, "Неизвестное действие.", findRoom(player));
+        }
+    }
+
+    private static void createRoom(ServerPlayer player, String name) {
+        leaveRoom(player);
+        String code = UUID.randomUUID().toString().replace("-", "").substring(0, 5).toUpperCase();
+        Room room = new Room(code, name == null || name.isBlank() ? "Комната Maniac" : name.trim());
+        room.host = player.getUUID();
+        room.members.add(player.getUUID());
+        ROOMS.put(code, room);
+        PLAYER_ROOMS.put(player.getUUID(), code);
+        broadcast(room, "Комната создана. Код: " + code);
+    }
+
+    private static void joinRoom(ServerPlayer player, String codeValue) {
+        String code = codeValue == null ? "" : codeValue.trim().toUpperCase();
+        Room room = ROOMS.get(code);
+        if (room == null || room.started || room.members.size() >= 10) {
+            sendState(player, "Комната не найдена, уже началась или заполнена.", findRoom(player));
+            return;
+        }
+        leaveRoom(player);
+        room.members.add(player.getUUID());
+        PLAYER_ROOMS.put(player.getUUID(), room.code);
+        broadcast(room, player.getGameProfile().getName() + " присоединился.");
+    }
+
+    private static void setKiller(ServerPlayer player, String choice) {
+        Room room = findRoom(player);
+        if (room == null || !room.host.equals(player.getUUID()) || room.started) {
+            sendState(player, "Выбор доступен только создателю комнаты до старта.", room);
+            return;
+        }
+        if (!List.of("random", "nun", "pennywise").contains(choice)) {
+            sendState(player, "Неизвестный маньяк.", room);
+            return;
+        }
+        room.choice = choice;
+        broadcast(room, "Выбран маньяк: " + displayKiller(choice));
+    }
+
+    private static void startRoom(ServerPlayer player) {
+        Room room = findRoom(player);
+        if (room == null || !room.host.equals(player.getUUID()) || room.started) {
+            sendState(player, "Начать раунд может только создатель комнаты.", room);
+            return;
+        }
+        if (room.members.size() < 2) {
+            sendState(player, "Для игры нужно минимум 2 игрока.", room);
+            return;
+        }
+
+        List<ServerPlayer> online = new ArrayList<>();
+        for (UUID id : room.members) {
+            ServerPlayer member = server.getPlayerList().getPlayer(id);
+            if (member != null) online.add(member);
+        }
+        if (online.size() < 2) {
+            sendState(player, "Недостаточно игроков онлайн.", room);
+            return;
+        }
+
+        ServerPlayer killer = online.get(ThreadLocalRandom.current().nextInt(online.size()));
+        String killerType = room.choice.equals("random")
+                ? (ThreadLocalRandom.current().nextBoolean() ? "nun" : "pennywise") : room.choice;
+        room.started = true;
+
+        for (ServerPlayer member : online) {
+            boolean isKiller = member.getUUID().equals(killer.getUUID());
+            member.getPersistentData().putString("ManiacRole", isKiller ? "KILLER" : "SURVIVOR");
+            member.getPersistentData().putString("ManiacKillerType", killerType);
+            member.getPersistentData().putInt("ManiacLives", 3);
+            member.getPersistentData().putInt("ManiacStamina", 50);
+            member.displayClientMessage(Component.literal(isKiller
+                    ? "Ты маньяк: " + displayKiller(killerType) + "! Способности Z / X / C / V."
+                    : "Ты выживший! Заправляй и чини генераторы, затем ищи выход."), false);
+            sendState(member, "Раунд начался!", room);
+        }
+    }
+
+    private static String displayKiller(String choice) {
+        return switch (choice) {
+            case "nun" -> "Монашка";
+            case "pennywise" -> "Пеннивайз";
+            default -> "Случайный маньяк";
+        };
+    }
+
+    private static void leaveRoom(ServerPlayer player) {
+        String code = PLAYER_ROOMS.remove(player.getUUID());
+        if (code == null) return;
+        Room room = ROOMS.get(code);
+        if (room == null) return;
+        room.members.remove(player.getUUID());
+        if (room.members.isEmpty()) ROOMS.remove(code);
+        else {
+            if (room.host.equals(player.getUUID())) room.host = room.members.get(0);
+            broadcast(room, "Игрок вышел из комнаты.");
+        }
+    }
+
+    private static Room findRoom(ServerPlayer player) {
+        String code = PLAYER_ROOMS.get(player.getUUID());
+        return code == null ? null : ROOMS.get(code);
+    }
+
+    private static String roomList() {
+        StringBuilder text = new StringBuilder();
+        for (Room room : ROOMS.values()) {
+            if (!room.started) {
+                if (text.length() > 0) text.append("\n");
+                text.append(room.code).append(" — ").append(room.name)
+                        .append(" (").append(room.members.size()).append("/10)");
+            }
+        }
+        return text.toString();
+    }
+
+    private static String memberNames(Room room) {
+        List<String> names = new ArrayList<>();
+        for (UUID id : room.members) {
+            ServerPlayer member = server.getPlayerList().getPlayer(id);
+            if (member != null) names.add(member.getGameProfile().getName());
+        }
+        return String.join(", ", names);
+    }
+
+    private static void sendState(ServerPlayer player, String message, Room room) {
+        ModNetwork.sendState(player, message, room == null ? "" : room.code,
+                room == null ? "random" : room.choice,
+                room != null && room.host.equals(player.getUUID()),
+                roomList(), room == null ? "" : memberNames(room));
+    }
+
+    private static void broadcast(Room room, String message) {
+        for (UUID id : room.members) {
+            ServerPlayer member = server.getPlayerList().getPlayer(id);
+            if (member != null) sendState(member, message, room);
+        }
+    }
+
+    private static final class Room {
+        private final String code;
+        private final String name;
+        private final List<UUID> members = new ArrayList<>();
+        private UUID host;
+        private String choice = "random";
+        private boolean started;
+        private Room(String code, String name) { this.code = code; this.name = name; }
+    }
+
+    private RoomManager() {}
+}

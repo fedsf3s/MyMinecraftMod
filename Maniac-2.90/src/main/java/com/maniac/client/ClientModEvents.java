@@ -8,6 +8,7 @@ import com.maniac.client.renderer.PennywiseRenderer;
 import com.maniac.registry.ModEntities;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -23,6 +24,15 @@ public final class ClientModEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.NUN.get(), NunRenderer::new);
         event.registerEntityRenderer(ModEntities.PENNYWISE.get(), PennywiseRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
+        event.register(ClientInputEvents.OPEN_LOBBY);
+        event.register(ClientInputEvents.ABILITY_TRAP);
+        event.register(ClientInputEvents.ABILITY_INVIS);
+        event.register(ClientInputEvents.ABILITY_GRAB);
+        event.register(ClientInputEvents.ABILITY_FAKE);
     }
 
     private ClientModEvents() {}

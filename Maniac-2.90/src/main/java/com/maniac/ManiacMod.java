@@ -1,5 +1,6 @@
 package com.maniac;
 
+import com.maniac.network.ModNetwork;
 import com.maniac.registry.ModBlocks;
 import com.maniac.registry.ModEntities;
 import com.maniac.registry.ModItems;
@@ -18,6 +19,7 @@ public class ManiacMod {
         ModItems.ITEMS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModEntities.ENTITY_TYPES.register(modBus);
+        ModNetwork.register();
         modBus.addListener(this::addCreativeTabContent);
     }
 
