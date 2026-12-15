@@ -1,0 +1,9 @@
+{
+  "item.maniac.flashlight": "Фонарик",
+  "item.maniac.medkit": "Аптечка",
+  "item.maniac.bandage": "Бинт",
+  "item.maniac.nun_spawn_egg": "Яйцо призыва Монашки",
+  "item.maniac.generator": "Генератор",
+  "block.maniac.generator": "Генератор",
+  "entity.maniac.nun": "Монашка"
+}
