@@ -1,8 +1,11 @@
 package com.maniac.block;
 
 import com.maniac.registry.ModItems;
+import com.maniac.world.GeneratorProgressData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -42,9 +45,8 @@ public class GeneratorBlock extends Block {
             } else if (state.getValue(FUELED) && !state.getValue(REPAIRED)
                     && held.is(ModItems.GENERATOR_PART.get())) {
                 if (!player.getAbilities().instabuild) held.shrink(1);
-                BlockState repaired = state.setValue(REPAIRED, true).setValue(RUNNING, true);
-                level.setBlock(pos, repaired, 3);
-                player.displayClientMessage(Component.literal("Генератор отремонтирован и запущен!"), true);
+                level.setBlock(pos, state.setValue(REPAIRED, true).setValue(RUNNING, true), 3);
+                announceGeneratorProgress(level, pos);
             } else if (state.getValue(REPAIRED)) {
                 BlockState next = state.cycle(RUNNING);
                 level.setBlock(pos, next, 3);
@@ -57,5 +59,18 @@ public class GeneratorBlock extends Block {
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static void announceGeneratorProgress(Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
+        GeneratorProgressData progress = GeneratorProgressData.get(serverLevel);
+        if (!progress.markCompleted(serverLevel, pos)) return;
+        int completed = Math.min(6, progress.getCompletedCount());
+        Component message = Component.literal(completed + " из 6 генераторов выполнено!");
+        for (ServerPlayer online : serverLevel.getServer().getPlayerList().getPlayers()) {
+            if ("SURVIVOR".equals(online.getPersistentData().getString("ManiacRole"))) {
+                online.displayClientMessage(message, true);
+            }
+        }
     }
 }
