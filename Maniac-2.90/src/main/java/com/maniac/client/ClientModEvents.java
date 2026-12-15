@@ -2,6 +2,7 @@ package com.maniac.client;
 
 import com.maniac.ManiacMod;
 import com.maniac.client.model.NunModel;
+import com.maniac.client.model.PennywiseModel;
 import com.maniac.client.renderer.NunRenderer;
 import com.maniac.client.renderer.PennywiseRenderer;
 import com.maniac.registry.ModEntities;
@@ -15,6 +16,7 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(NunModel.LAYER_LOCATION, NunModel::createBodyLayer);
+        event.registerLayerDefinition(PennywiseModel.LAYER_LOCATION, PennywiseModel::createBodyLayer);
     }
 
     @SubscribeEvent
