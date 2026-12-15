@@ -1,9 +1,14 @@
 {
   "item.maniac.flashlight": "Фонарик",
+  "item.maniac.crowbar": "Лом",
   "item.maniac.medkit": "Аптечка",
   "item.maniac.bandage": "Бинт",
+  "item.maniac.fuel_can": "Канистра с топливом",
+  "item.maniac.generator_part": "Деталь генератора",
   "item.maniac.nun_spawn_egg": "Яйцо призыва Монашки",
-  "item.maniac.generator": "Генератор",
+  "item.maniac.pennywise_spawn_egg": "Яйцо призыва Пеннивайза",
+  "item.maniac.generator": "Сломанный генератор",
   "block.maniac.generator": "Генератор",
-  "entity.maniac.nun": "Монашка"
+  "entity.maniac.nun": "Монашка",
+  "entity.maniac.pennywise": "Пеннивайз"
 }

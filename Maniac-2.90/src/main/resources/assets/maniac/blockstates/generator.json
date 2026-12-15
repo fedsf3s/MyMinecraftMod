@@ -1,6 +1,28 @@
 {
   "variants": {
-    "running=false": { "model": "maniac:block/generator_off" },
-    "running=true": { "model": "maniac:block/generator_on" }
+    "fueled=false,repaired=false,running=false": {
+      "model": "maniac:block/generator_broken"
+    },
+    "fueled=false,repaired=false,running=true": {
+      "model": "maniac:block/generator_broken"
+    },
+    "fueled=false,repaired=true,running=false": {
+      "model": "maniac:block/generator_repaired"
+    },
+    "fueled=false,repaired=true,running=true": {
+      "model": "maniac:block/generator_running"
+    },
+    "fueled=true,repaired=false,running=false": {
+      "model": "maniac:block/generator_broken"
+    },
+    "fueled=true,repaired=false,running=true": {
+      "model": "maniac:block/generator_broken"
+    },
+    "fueled=true,repaired=true,running=false": {
+      "model": "maniac:block/generator_repaired"
+    },
+    "fueled=true,repaired=true,running=true": {
+      "model": "maniac:block/generator_running"
+    }
   }
 }

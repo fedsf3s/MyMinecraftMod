@@ -1,9 +1,14 @@
 {
   "item.maniac.flashlight": "Flashlight",
+  "item.maniac.crowbar": "Crowbar",
   "item.maniac.medkit": "Medkit",
   "item.maniac.bandage": "Bandage",
+  "item.maniac.fuel_can": "Fuel Can",
+  "item.maniac.generator_part": "Generator Part",
   "item.maniac.nun_spawn_egg": "Nun Spawn Egg",
-  "item.maniac.generator": "Generator",
+  "item.maniac.pennywise_spawn_egg": "Pennywise Spawn Egg",
+  "item.maniac.generator": "Broken Generator",
   "block.maniac.generator": "Generator",
-  "entity.maniac.nun": "The Nun"
+  "entity.maniac.nun": "The Nun",
+  "entity.maniac.pennywise": "Pennywise"
 }
