@@ -59,6 +59,28 @@ public final class RoomManager {
         broadcast(room, player.getGameProfile().getName() + " присоединился.");
     }
 
+    public static boolean isInRound(ServerPlayer player) {
+        Room room = findRoom(player);
+        return room != null && room.started;
+    }
+
+    public static void sendRoundChat(ServerPlayer sender, String rawMessage) {
+        Room room = findRoom(sender);
+        if (room == null || !room.started) {
+            sender.displayClientMessage(Component.literal("Чат доступен только во время раунда."), false);
+            return;
+        }
+        String message = rawMessage == null ? "" : rawMessage.strip().replace('\n', ' ').replace('\r', ' ');
+        if (message.isBlank()) return;
+        if (message.length() > 120) message = message.substring(0, 120);
+        Component chatLine = Component.literal("[MANIAC] " + sender.getGameProfile().getName() + ": " + message);
+        for (UUID id : room.members) {
+            ServerPlayer recipient = sender.getServer().getPlayerList().getPlayer(id);
+            if (recipient != null) recipient.connection.send(
+                    new net.minecraft.network.protocol.game.ClientboundSystemChatPacket(chatLine, false));
+        }
+    }
+
     private static void setKiller(ServerPlayer player, String choice) {
         Room room = findRoom(player);
         if (room == null || !room.host.equals(player.getUUID()) || room.started) {
