@@ -32,6 +32,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(AbilityPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(AbilityPacket::encode).decoder(AbilityPacket::new)
                 .consumerMainThread(AbilityPacket::handle).add();
+        CHANNEL.messageBuilder(RoundChatPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(RoundChatPacket::encode).decoder(RoundChatPacket::new)
+                .consumerMainThread(RoundChatPacket::handle).add();
     }
 
     public static void sendState(ServerPlayer player, String message, String roomCode,
@@ -95,6 +98,21 @@ public final class ModNetwork {
             context.enqueueWork(() -> {
                 ServerPlayer player = context.getSender();
                 if (player != null) KillerAbilityManager.use(player, ability);
+            });
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static class RoundChatPacket {
+        private final String message;
+        public RoundChatPacket(String message) { this.message = message; }
+        public RoundChatPacket(FriendlyByteBuf buffer) { message = buffer.readUtf(160); }
+        public void encode(FriendlyByteBuf buffer) { buffer.writeUtf(message, 160); }
+        public void handle(Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> {
+                ServerPlayer player = context.getSender();
+                if (player != null) RoomManager.sendRoundChat(player, message);
             });
             context.setPacketHandled(true);
         }
