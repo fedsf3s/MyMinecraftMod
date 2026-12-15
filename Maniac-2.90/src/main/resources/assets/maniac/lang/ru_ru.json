@@ -12,5 +12,12 @@
   "block.maniac.bear_trap": "Капкан",
   "block.maniac.fake_generator": "Фальшивый генератор",
   "entity.maniac.nun": "Монашка",
-  "entity.maniac.pennywise": "Пеннивайз"
+  "entity.maniac.pennywise": "Пеннивайз",
+  "key.categories.maniac": "Maniac",
+  "key.maniac.open_lobby": "Открыть лобби",
+  "key.maniac.open_round_chat": "Открыть чат раунда",
+  "key.maniac.ability_trap": "Способность: капкан",
+  "key.maniac.ability_invis": "Способность: невидимость",
+  "key.maniac.ability_grab": "Способность: притянуть выжившего",
+  "key.maniac.ability_fake": "Способность: фальшивый генератор"
 }
