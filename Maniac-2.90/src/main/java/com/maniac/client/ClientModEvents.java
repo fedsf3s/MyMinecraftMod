@@ -1,0 +1,25 @@
+package com.maniac.client;
+
+import com.maniac.ManiacMod;
+import com.maniac.client.model.NunModel;
+import com.maniac.client.renderer.NunRenderer;
+import com.maniac.registry.ModEntities;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = ManiacMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ClientModEvents {
+    @SubscribeEvent
+    public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(NunModel.LAYER_LOCATION, NunModel::createBodyLayer);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.NUN.get(), NunRenderer::new);
+    }
+
+    private ClientModEvents() {}
+}
