@@ -1,0 +1,60 @@
+name: Build Kitsune Maniac Forge JAR
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "experimental/KitsuneManiacForge/**"
+      - ".github/workflows/build-kitsune-jar.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Download Kitsune source archive
+        run: |
+          curl -fL "https://raw.githubusercontent.com/fedsf3s/MyMinecraftMod/main/experimental/KitsuneManiacForge/KitsuneManiacForge_Forge_1.20.1_Source.tar.xz" -o kitsune-source.tar.xz
+          tar -xJf kitsune-source.tar.xz
+
+      - name: Build Forge mod
+        working-directory: KitsuneManiacForge
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitsune-maniac-forge-1.20.1
+          path: KitsuneManiacForge/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish JAR release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kitsune-forge-build-${{ github.run_number }}
+          name: Kitsune Maniac Forge 1.20.1 — build ${{ github.run_number }}
+          body: |
+            Experimental fan-made Kitsune mod prototype for Minecraft Java 1.20.1 and Forge 47.2.0.
+            This release contains the built JAR. It is not an official Edison mod and is not an exact recreation of the videos.
+          files: KitsuneManiacForge/build/libs/*.jar
+          draft: false
+          prerelease: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
