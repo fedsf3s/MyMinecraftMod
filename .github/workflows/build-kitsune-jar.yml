@@ -33,6 +33,8 @@ jobs:
       - name: Build Forge mod
         working-directory: KitsuneManiacForge
         run: |
+          # Ignore any preinstalled Gradle 9.x on the GitHub runner.
+          sed -i '/^if command -v gradle /,/^fi$/d' gradlew
           chmod +x gradlew
           ./gradlew build --no-daemon
 
