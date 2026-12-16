@@ -1,0 +1,50 @@
+name: Build Quick Answer Kills (Fabric 1.20.1)
+on:
+  push:
+    paths:
+      - 'QuickAnswerKills_Fabric_1.20.1/project/**'
+      - '.github/workflows/quick-answer-build.yml'
+  pull_request:
+    paths:
+      - 'QuickAnswerKills_Fabric_1.20.1/project/**'
+      - '.github/workflows/quick-answer-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: QuickAnswerKills_Fabric_1.20.1/project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build remapped JAR
+        run: gradle clean build
+      - name: Store compiled JAR in the repository
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p QuickAnswerKills_Fabric_1.20.1/downloads
+          cp QuickAnswerKills_Fabric_1.20.1/project/build/libs/quick-answer-kills-1.2.0.jar QuickAnswerKills_Fabric_1.20.1/downloads/quick-answer-kills-1.20.1-v1.2.0.jar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add QuickAnswerKills_Fabric_1.20.1/downloads/quick-answer-kills-1.20.1-v1.2.0.jar
+          git commit -m "Add compiled Quick Answer Kills v1.2.0 [skip ci]" || true
+          git push
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quick-answer-kills-mc-1.20.1-v1.2.0
+          path: QuickAnswerKills_Fabric_1.20.1/project/build/libs/quick-answer-kills-1.2.0.jar
+          if-no-files-found: error

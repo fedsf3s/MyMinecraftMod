@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "quickanswerkills",
+  "version": "${version}",
+  "name": "Quick Answer Kills",
+  "description": "Question minigame: /MrTuux1 om <question> and /MrTuux1 ass <answer>.",
+  "authors": ["Community project"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["ru.chatgpt.quickanswer.QuickAnswerKills"] },
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
