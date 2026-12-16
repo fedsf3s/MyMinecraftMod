@@ -19,11 +19,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
           cache: gradle
+
+      - name: Set up compatible Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.1.1"
 
       - name: Download Kitsune source archive
         run: |
@@ -32,11 +37,7 @@ jobs:
 
       - name: Build Forge mod
         working-directory: KitsuneManiacForge
-        run: |
-          # Ignore any preinstalled Gradle 9.x on the GitHub runner.
-          sed -i '/^if command -v gradle /,/^fi$/d' gradlew
-          chmod +x gradlew
-          ./gradlew build --no-daemon
+        run: gradle build --no-daemon
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
