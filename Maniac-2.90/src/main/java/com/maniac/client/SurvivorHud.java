@@ -15,6 +15,8 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = ManiacMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class SurvivorHud {
+    private static long scareUntilMillis = 0L;
+    public static void triggerScare() { scareUntilMillis = System.currentTimeMillis() + 1100L; }
     @SubscribeEvent
     public static void register(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "maniac_survivor_hud", SurvivorHud::render);
@@ -32,6 +34,12 @@ public final class SurvivorHud {
                 ? mc.player.getPersistentData().getInt("ManiacLives") : 3;
         int stamina = mc.player.getPersistentData().contains("ManiacStamina")
                 ? mc.player.getPersistentData().getInt("ManiacStamina") : 50;
+
+        if (System.currentTimeMillis() < scareUntilMillis) {
+            graphics.fill(0, 0, width, height, 0xB8A00000);
+            graphics.drawCenteredString(mc.font, "!!! МАНЬЯК !!!", width / 2, height / 2 - 18, 0xFFFF3333);
+            graphics.drawCenteredString(mc.font, "ОН НАШЁЛ ТЕБЯ", width / 2, height / 2 + 2, 0xFFFFFFFF);
+        }
 
         // Match status: top-left corner.
         graphics.drawString(mc.font, "Жизни: " + Math.max(0, lives), 10, 10, 0xFFFFFFFF, true);
