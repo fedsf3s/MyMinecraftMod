@@ -15,28 +15,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
+      - name: Set up compatible Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
       - name: Extract source archive
         run: |
           cd experimental/KitsuneManiacForge
           tar -xf KitsuneManiacForge_Forge_1.20.1_Source.tar.xz
-          find . -name gradlew -type f -print
       - name: Build Forge mod
         run: |
-          cd experimental/KitsuneManiacForge
-          WRAPPER="$(find . -name gradlew -type f | head -n 1)"
-          test -n "$WRAPPER"
-          chmod +x "$WRAPPER"
-          cd "$(dirname "$WRAPPER")"
-          ./gradlew build --no-daemon
+          cd experimental/KitsuneManiacForge/KitsuneManiacForge
+          gradle build --no-daemon
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: kitsunemaniac-forge-1.20.1
-          path: experimental/KitsuneManiacForge/**/build/libs/*.jar
+          path: experimental/KitsuneManiacForge/KitsuneManiacForge/build/libs/*.jar
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
