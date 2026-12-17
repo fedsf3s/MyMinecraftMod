@@ -73,11 +73,16 @@ public final class RoomManager {
         String message = rawMessage == null ? "" : rawMessage.strip().replace('\n', ' ').replace('\r', ' ');
         if (message.isBlank()) return;
         if (message.length() > 120) message = message.substring(0, 120);
-        Component chatLine = Component.literal("[MANIAC] " + sender.getGameProfile().getName() + ": " + message);
+        String senderRole = sender.getPersistentData().getString("ManiacRole");
+        if (!"KILLER".equals(senderRole) && !"SURVIVOR".equals(senderRole)) return;
+        String teamLabel = "KILLER".equals(senderRole) ? "[МАНЬЯКИ]" : "[ВЫЖИВШИЕ]";
+        Component chatLine = Component.literal(teamLabel + " " + sender.getGameProfile().getName() + ": " + message);
         for (UUID id : room.members) {
             ServerPlayer recipient = sender.getServer().getPlayerList().getPlayer(id);
-            if (recipient != null) recipient.connection.send(
-                    new net.minecraft.network.protocol.game.ClientboundSystemChatPacket(chatLine, false));
+            if (recipient != null && senderRole.equals(recipient.getPersistentData().getString("ManiacRole"))) {
+                recipient.connection.send(
+                        new net.minecraft.network.protocol.game.ClientboundSystemChatPacket(chatLine, false));
+            }
         }
     }
 
