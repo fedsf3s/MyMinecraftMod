@@ -5,6 +5,7 @@ import com.maniac.world.GeneratorProgressData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -154,22 +155,34 @@ public final class RoomManager {
             sendState(player, "Начать раунд может только создатель комнаты.", room);
             return;
         }
-        if (room.members.size() < 2) {
-            sendState(player, "Для игры нужно минимум 2 игрока.", room);
-            return;
-        }
-
         List<ServerPlayer> online = new ArrayList<>();
         for (UUID id : room.members) {
             ServerPlayer member = server.getPlayerList().getPlayer(id);
             if (member != null) online.add(member);
         }
-        if (online.size() < 2) {
-            sendState(player, "Недостаточно игроков онлайн.", room);
+        List<Mob> bots = new ArrayList<>();
+        for (ServerPlayer member : online) {
+            for (Mob mob : member.serverLevel().getEntitiesOfClass(Mob.class,
+                    member.getBoundingBox().inflate(64.0D),
+                    candidate -> candidate.isAlive() && candidate.getPersistentData().getBoolean("ManiacBot"))) {
+                if (bots.stream().noneMatch(existing -> existing.getUUID().equals(mob.getUUID()))) bots.add(mob);
+            }
+        }
+        if (online.isEmpty() || online.size() + bots.size() < 2) {
+            sendState(player, "Для игры нужен ещё игрок или хотя бы один бот. Создай бота командой /maniac bot survivor или /maniac bot killer.", room);
             return;
         }
 
-        int actualKillerCount = Math.min(room.killerCount, Math.max(1, online.size() - 1));
+        long botKillers = bots.stream().filter(bot ->
+                "KILLER".equals(bot.getPersistentData().getString("ManiacRole"))).count();
+        long botSurvivors = bots.size() - botKillers;
+        int playerKillerSlots = Math.max(0, room.killerCount - (int) botKillers);
+        if (online.size() == 1) {
+            if (botKillers > 0) playerKillerSlots = 0;
+            else if (botSurvivors > 0) playerKillerSlots = 1;
+        }
+        int actualKillerCount = Math.min(playerKillerSlots, Math.max(0, online.size() - 1));
+        if (online.size() == 1 && botSurvivors > 0 && botKillers == 0) actualKillerCount = 1;
         List<UUID> selectedKillers = new ArrayList<>();
         for (UUID id : room.killerUuids) {
             if (selectedKillers.size() < actualKillerCount && online.stream().anyMatch(p -> p.getUUID().equals(id))) {
