@@ -27,6 +27,16 @@ jobs:
         run: |
           cd experimental/KitsuneManiacForge
           tar -xf KitsuneManiacForge_Forge_1.20.1_Source.tar.xz
+      - name: Inspect mod source layout
+        run: |
+          cd experimental/KitsuneManiacForge
+          echo "=== SOURCE ARCHIVE ==="
+          tar -tf KitsuneManiacForge_Forge_1.20.1_Source.tar.xz | head -80
+          cd KitsuneManiacForge
+          echo "=== JAVA AND RESOURCE FILES ==="
+          find src/main -type f | sort | head -160
+          echo "=== MOD METADATA ==="
+          find src/main/resources -name mods.toml -exec cat {} \\\;
       - name: Build Forge mod
         run: |
           cd experimental/KitsuneManiacForge/KitsuneManiacForge
