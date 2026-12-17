@@ -41,6 +41,12 @@ public final class ModNetwork {
                 .encoder(RepairGameStartPacket::encode).decoder(RepairGameStartPacket::new).consumerMainThread(RepairGameStartPacket::handle).add();
         CHANNEL.messageBuilder(CompleteRepairPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(CompleteRepairPacket::encode).decoder(CompleteRepairPacket::new).consumerMainThread(CompleteRepairPacket::handle).add();
+        CHANNEL.messageBuilder(GeneratorCountPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(GeneratorCountPacket::encode).decoder(GeneratorCountPacket::new).consumerMainThread(GeneratorCountPacket::handle).add();
+    }
+
+    public static void sendGeneratorCount(ServerPlayer player, int completed) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GeneratorCountPacket(completed));
     }
 
     public static void sendScare(ServerPlayer player) {
@@ -107,6 +113,18 @@ public final class ModNetwork {
                 ServerPlayer player = context.getSender();
                 if (player != null) KillerAbilityManager.use(player, ability);
             });
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static class GeneratorCountPacket {
+        private final int completed;
+        public GeneratorCountPacket(int completed) { this.completed = Math.max(0, Math.min(6, completed)); }
+        public GeneratorCountPacket(FriendlyByteBuf buffer) { completed = Math.max(0, Math.min(6, buffer.readInt())); }
+        public void encode(FriendlyByteBuf buffer) { buffer.writeInt(completed); }
+        public void handle(Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> com.maniac.client.SurvivorHud.setGeneratorCount(completed));
             context.setPacketHandled(true);
         }
     }
