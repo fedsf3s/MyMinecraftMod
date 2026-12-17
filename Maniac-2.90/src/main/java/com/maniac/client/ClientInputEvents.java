@@ -17,7 +17,7 @@ public final class ClientInputEvents {
     public static final KeyMapping OPEN_LOBBY = new KeyMapping(
             "key.maniac.open_lobby", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.maniac");
     public static final KeyMapping OPEN_CHAT = new KeyMapping(
-            "key.maniac.open_round_chat", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, "key.categories.maniac");
+            "key.maniac.open_round_chat", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_TAB, "key.categories.maniac");
     public static final KeyMapping ABILITY_TRAP = new KeyMapping(
             "key.maniac.ability_trap", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.maniac");
     public static final KeyMapping ABILITY_INVIS = new KeyMapping(
