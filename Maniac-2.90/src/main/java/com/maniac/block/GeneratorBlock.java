@@ -40,10 +40,12 @@ public class GeneratorBlock extends Block {
         ItemStack held = player.getItemInHand(hand);
         if (!level.isClientSide) {
             if (state.getValue(REPAIRED)) {
-                BlockState next = state.cycle(RUNNING);
-                level.setBlock(pos, next, 3);
+                // A repaired generator stays on for the rest of the round.
+                if (!state.getValue(RUNNING)) {
+                    level.setBlock(pos, state.setValue(RUNNING, true), 3);
+                }
                 player.displayClientMessage(Component.literal(
-                        next.getValue(RUNNING) ? "Генератор работает." : "Генератор остановлен."), true);
+                        "Генератор уже работает и не выключится до конца раунда."), true);
             } else if (held.is(ModItems.FUEL_CAN.get())) {
                 if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
                     com.maniac.events.GeneratorFuelingManager.start(serverPlayer, pos);
@@ -77,7 +79,7 @@ public class GeneratorBlock extends Block {
                         "Зажми Shift и нажми ПКМ, чтобы начать ремонт мини-игрой."), true);
             } else {
                 player.displayClientMessage(Component.literal(
-                        "Генератор пустой. Заправляй его канистрой — по 25% за раз."), true);
+                        "Генератор пустой. Заправь его канистрой за 60 секунд."), true);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
