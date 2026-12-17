@@ -31,6 +31,8 @@ public final class ModNetwork {
                 .encoder(LobbyStatePacket::encode).decoder(LobbyStatePacket::new).consumerMainThread(LobbyStatePacket::handle).add();
         CHANNEL.messageBuilder(AbilityPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(AbilityPacket::encode).decoder(AbilityPacket::new).consumerMainThread(AbilityPacket::handle).add();
+        CHANNEL.messageBuilder(ScarePacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ScarePacket::encode).decoder(ScarePacket::new).consumerMainThread(ScarePacket::handle).add();
         CHANNEL.messageBuilder(RoundChatPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(RoundChatPacket::encode).decoder(RoundChatPacket::new).consumerMainThread(RoundChatPacket::handle).add();
         CHANNEL.messageBuilder(RequestRepairPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
@@ -39,6 +41,10 @@ public final class ModNetwork {
                 .encoder(RepairGameStartPacket::encode).decoder(RepairGameStartPacket::new).consumerMainThread(RepairGameStartPacket::handle).add();
         CHANNEL.messageBuilder(CompleteRepairPacket.class, packetId++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(CompleteRepairPacket::encode).decoder(CompleteRepairPacket::new).consumerMainThread(CompleteRepairPacket::handle).add();
+    }
+
+    public static void sendScare(ServerPlayer player) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ScarePacket());
     }
 
     public static void sendState(ServerPlayer player, String message, String roomCode,
@@ -101,6 +107,17 @@ public final class ModNetwork {
                 ServerPlayer player = context.getSender();
                 if (player != null) KillerAbilityManager.use(player, ability);
             });
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static class ScarePacket {
+        public ScarePacket() {}
+        public ScarePacket(FriendlyByteBuf buffer) {}
+        public void encode(FriendlyByteBuf buffer) {}
+        public void handle(Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> com.maniac.client.SurvivorHud.triggerScare());
             context.setPacketHandled(true);
         }
     }
