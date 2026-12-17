@@ -26,6 +26,7 @@ public final class RoomManager {
             case "JOIN" -> joinRoom(player, value);
             case "KILLER" -> setKiller(player, value);
             case "KILLER_PLAYER" -> setKillerPlayer(player, value);
+            case "KILLER_COUNT" -> setKillerCount(player, value);
             case "START" -> startRoom(player);
             case "LEAVE" -> {
                 leaveRoom(player);
@@ -101,22 +102,50 @@ public final class RoomManager {
         broadcast(room, "Тип маньяка: " + displayKiller(choice));
     }
 
-    private static void setKillerPlayer(ServerPlayer player, String name) {
+    private static void setKillerCount(ServerPlayer player, String rawCount) {
         Room room = findRoom(player);
         if (room == null || !room.host.equals(player.getUUID()) || room.started) {
-            sendState(player, "Назначить маньяка может только создатель до старта.", room);
+            sendState(player, "Количество маньяков меняет только создатель до старта.", room);
             return;
         }
-        String wanted = name == null ? "" : name.trim();
-        for (UUID id : room.members) {
-            ServerPlayer candidate = server.getPlayerList().getPlayer(id);
-            if (candidate != null && candidate.getGameProfile().getName().equalsIgnoreCase(wanted)) {
-                room.killerUuid = id;
-                broadcast(room, "Создатель назначил маньяком: " + candidate.getGameProfile().getName());
-                return;
+        int count;
+        try { count = Integer.parseInt(rawCount); } catch (NumberFormatException ex) { count = 1; }
+        room.killerCount = Math.max(1, Math.min(3, count));
+        room.killerUuids.clear();
+        broadcast(room, "В раунде будет маньяков: " + room.killerCount);
+    }
+
+    private static void setKillerPlayer(ServerPlayer player, String names) {
+        Room room = findRoom(player);
+        if (room == null || !room.host.equals(player.getUUID()) || room.started) {
+            sendState(player, "Назначить маньяков может только создатель до старта.", room);
+            return;
+        }
+        List<UUID> selected = new ArrayList<>();
+        for (String wanted : (names == null ? "" : names).split(",")) {
+            String trimmed = wanted.trim();
+            if (trimmed.isEmpty()) continue;
+            for (UUID id : room.members) {
+                ServerPlayer candidate = server.getPlayerList().getPlayer(id);
+                if (candidate != null && candidate.getGameProfile().getName().equalsIgnoreCase(trimmed)
+                        && !selected.contains(id)) {
+                    selected.add(id);
+                    break;
+                }
             }
         }
-        sendState(player, "Игрок не найден. Введи точный ник участника комнаты.", room);
+        if (selected.isEmpty() || selected.size() > room.killerCount) {
+            sendState(player, "Укажи от 1 до " + room.killerCount + " ников через запятую.", room);
+            return;
+        }
+        room.killerUuids.clear();
+        room.killerUuids.addAll(selected);
+        List<String> labels = new ArrayList<>();
+        for (UUID id : selected) {
+            ServerPlayer candidate = server.getPlayerList().getPlayer(id);
+            if (candidate != null) labels.add(candidate.getGameProfile().getName());
+        }
+        broadcast(room, "Назначенные маньяки: " + String.join(", ", labels));
     }
 
     private static void startRoom(ServerPlayer player) {
@@ -140,9 +169,22 @@ public final class RoomManager {
             return;
         }
 
-        ServerPlayer killer = room.killerUuid == null ? null : server.getPlayerList().getPlayer(room.killerUuid);
-        if (killer == null || !online.contains(killer)) {
-            killer = online.get(ThreadLocalRandom.current().nextInt(online.size()));
+        int actualKillerCount = Math.min(room.killerCount, Math.max(1, online.size() - 1));
+        List<UUID> selectedKillers = new ArrayList<>();
+        for (UUID id : room.killerUuids) {
+            if (selectedKillers.size() < actualKillerCount && online.stream().anyMatch(p -> p.getUUID().equals(id))) {
+                selectedKillers.add(id);
+            }
+        }
+        List<ServerPlayer> shuffled = new ArrayList<>(online);
+        java.util.Collections.shuffle(shuffled);
+        for (ServerPlayer candidate : shuffled) {
+            if (selectedKillers.size() >= actualKillerCount) break;
+            if (!selectedKillers.contains(candidate.getUUID())) selectedKillers.add(candidate.getUUID());
+        }
+        if (online.size() - selectedKillers.size() < 1) {
+            sendState(player, "Нужен хотя бы один выживший.", room);
+            return;
         }
         String killerType = room.choice.equals("random")
                 ? (ThreadLocalRandom.current().nextBoolean() ? "nun" : "pennywise") : room.choice;
@@ -150,11 +192,12 @@ public final class RoomManager {
         GeneratorProgressData.get(server.overworld()).clearRound();
 
         for (ServerPlayer member : online) {
-            boolean isKiller = member.getUUID().equals(killer.getUUID());
+            boolean isKiller = selectedKillers.contains(member.getUUID());
             member.getPersistentData().putString("ManiacRole", isKiller ? "KILLER" : "SURVIVOR");
             member.getPersistentData().putString("ManiacKillerType", killerType);
             member.getPersistentData().putInt("ManiacLives", 3);
             member.getPersistentData().putInt("ManiacStamina", 50);
+            if (!isKiller) ModNetwork.sendGeneratorCount(member, 0);
             member.displayClientMessage(Component.literal(isKiller
                     ? "Ты маньяк: " + displayKiller(killerType) + "! Способности Z / X / C / V — перезарядка 35 сек."
                     : "Ты выживший! Найди и почини 6 генераторов, затем ищи выход."), false);
@@ -176,7 +219,7 @@ public final class RoomManager {
         Room room = ROOMS.get(code);
         if (room == null) return;
         room.members.remove(player.getUUID());
-        if (room.killerUuid != null && room.killerUuid.equals(player.getUUID())) room.killerUuid = null;
+        room.killerUuids.remove(player.getUUID());
         if (room.members.isEmpty()) ROOMS.remove(code);
         else {
             if (room.host.equals(player.getUUID())) room.host = room.members.get(0);
