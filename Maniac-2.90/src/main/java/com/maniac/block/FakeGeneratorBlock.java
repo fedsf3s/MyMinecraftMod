@@ -2,8 +2,12 @@ package com.maniac.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -17,13 +21,12 @@ public class FakeGeneratorBlock extends Block {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                   InteractionHand hand, BlockHitResult hit) {
         if (!level.isClientSide && !"KILLER".equals(player.getPersistentData().getString("ManiacRole"))) {
-            int lives = player.getPersistentData().contains("ManiacLives")
-                    ? player.getPersistentData().getInt("ManiacLives") : 3;
-            lives = Math.max(0, lives - 1);
-            player.getPersistentData().putInt("ManiacLives", lives);
-            if (lives == 0) player.getPersistentData().putString("ManiacRole", "ELIMINATED");
-            player.displayClientMessage(Component.literal(
-                    "Это фальшивый генератор! Потеряна жизнь. Осталось: " + lives), false);
+            // Six-second stun when a survivor tries to repair/use the fake generator.
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 6, false, true, true));
+            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 120, 0, false, true, true));
+            player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 120, 4, false, true, true));
+            player.displayClientMessage(Component.literal("§cФАЛЬШИВЫЙ ГЕНЕРАТОР! Ты оглушён на 6 секунд!"), false);
+            level.playSound(null, pos, SoundEvents.IRON_GOLEM_HURT, SoundSource.HOSTILE, 1.0F, 0.6F);
             level.removeBlock(pos, false);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
