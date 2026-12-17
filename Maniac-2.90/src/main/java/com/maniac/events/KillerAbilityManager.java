@@ -1,6 +1,7 @@
 package com.maniac.events;
 
 import com.maniac.registry.ModBlocks;
+import com.maniac.network.ModNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,6 +53,7 @@ public final class KillerAbilityManager {
             target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 160, 0, false, true, true));
             target.displayClientMessage(Component.literal("§c§lМАНЬЯК ВИДИТ ТЕБЯ!"), true);
             target.level().playSound(null, target.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.0F, 0.65F);
+            if (target instanceof ServerPlayer survivor) ModNetwork.sendScare(survivor);
             count++;
         }
         killer.displayClientMessage(Component.literal(count == 0 ? "Выживших поблизости нет." : "Все выжившие подсвечены!"), true);
