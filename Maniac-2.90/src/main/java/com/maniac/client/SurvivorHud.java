@@ -23,35 +23,43 @@ public final class SurvivorHud {
     private static void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
+
+        // The match HUD must stay hidden in the lobby and outside an active round.
+        String role = mc.player.getPersistentData().getString("ManiacRole");
+        if (!"KILLER".equals(role) && !"SURVIVOR".equals(role)) return;
+
         int lives = mc.player.getPersistentData().contains("ManiacLives")
                 ? mc.player.getPersistentData().getInt("ManiacLives") : 3;
         int stamina = mc.player.getPersistentData().contains("ManiacStamina")
                 ? mc.player.getPersistentData().getInt("ManiacStamina") : 50;
-        String role = mc.player.getPersistentData().getString("ManiacRole");
 
-        graphics.drawString(mc.font, "Жизни: " + lives, width - 76, 8, 0xFFFFFFFF, true);
-        graphics.fill(width - 78, 22, width - 8, 29, 0xCC202020);
-        graphics.fill(width - 77, 23, width - 77 + (int)(68 * Math.max(0, Math.min(50, stamina)) / 50.0F),
-                28, 0xFF65C86E);
-        graphics.drawString(mc.font, "Выносливость", width - 78, 31, 0xFFFFFFFF, true);
+        // Match status: top-left corner.
+        graphics.drawString(mc.font, "Жизни: " + Math.max(0, lives), 10, 10, 0xFFFFFFFF, true);
+        graphics.drawString(mc.font, "Выносливость", 10, 25, 0xFFFFFFFF, true);
+        int barX = 10, barY = 38, barWidth = 92;
+        graphics.fill(barX, barY, barX + barWidth, barY + 7, 0xCC202020);
+        int filled = (int) (barWidth * Math.max(0, Math.min(50, stamina)) / 50.0F);
+        if (filled > 0) graphics.fill(barX, barY, barX + filled, barY + 7, 0xFF65C86E);
+        graphics.drawString(mc.font, Math.max(0, Math.min(50, stamina)) + "/50", 108, 36, 0xFFFFFFFF, true);
 
+        // Four circular quick slots: killer abilities or survivor items, bottom-right.
+        int slotSize = 22;
+        int gap = 5;
+        int startX = width - (4 * slotSize + 3 * gap) - 10;
+        int y = height - slotSize - 12;
         if ("KILLER".equals(role)) {
             String[] keys = {"Z", "X", "C", "V"};
-            String[] labels = {"Капкан", "Невид.", "Рывок", "Ложн."};
             for (int i = 0; i < 4; i++) {
-                int x = 8 + i * 31;
-                int y = height - 37;
-                drawCircle(graphics, x, y);
-                graphics.drawCenteredString(mc.font, keys[i], x + 10, y + 5, 0xFFFFD27A);
-                graphics.drawCenteredString(mc.font, labels[i], x + 10, y + 22, 0xFFFFFFFF);
+                int x = startX + i * (slotSize + gap);
+                drawCircle(graphics, x, y, slotSize);
+                graphics.drawCenteredString(mc.font, keys[i], x + slotSize / 2, y + 7, 0xFFFFD27A);
             }
         } else {
             Item[] quickItems = {ModItems.FLASHLIGHT.get(), ModItems.CROWBAR.get(),
                     ModItems.MEDKIT.get(), ModItems.BANDAGE.get()};
             for (int i = 0; i < quickItems.length; i++) {
-                int x = 8 + i * 27;
-                int y = height - 31;
-                drawCircle(graphics, x, y);
+                int x = startX + i * (slotSize + gap);
+                drawCircle(graphics, x, y, slotSize);
                 ItemStack stack = findItem(mc, quickItems[i]);
                 if (!stack.isEmpty()) graphics.renderItem(stack, x + 3, y + 3);
             }
@@ -59,17 +67,27 @@ public final class SurvivorHud {
     }
 
     private static ItemStack findItem(Minecraft mc, Item item) {
-        for (ItemStack stack : mc.player.getInventory().items) if (stack.is(item)) return stack;
+        for (ItemStack stack : mc.player.getInventory().items) {
+            if (stack.is(item)) return stack;
+        }
         return ItemStack.EMPTY;
     }
 
-    private static void drawCircle(GuiGraphics graphics, int x, int y) {
-        for (int py = 0; py < 20; py++) for (int px = 0; px < 20; px++) {
-            int dx = px - 9, dy = py - 9, distance = dx * dx + dy * dy;
-            if (distance <= 81 && distance >= 58)
-                graphics.fill(x + px, y + py, x + px + 1, y + py + 1, 0xFFB7B7B7);
-            else if (distance < 58)
-                graphics.fill(x + px, y + py, x + px + 1, y + py + 1, 0xAA151515);
+    private static void drawCircle(GuiGraphics graphics, int x, int y, int size) {
+        int center = (size - 1) / 2;
+        int outer = center * center;
+        int inner = (center - 3) * (center - 3);
+        for (int py = 0; py < size; py++) {
+            for (int px = 0; px < size; px++) {
+                int dx = px - center;
+                int dy = py - center;
+                int distance = dx * dx + dy * dy;
+                if (distance <= outer && distance >= inner) {
+                    graphics.fill(x + px, y + py, x + px + 1, y + py + 1, 0xFFE0E0E0);
+                } else if (distance < inner) {
+                    graphics.fill(x + px, y + py, x + px + 1, y + py + 1, 0xCC151515);
+                }
+            }
         }
     }
 
