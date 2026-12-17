@@ -49,7 +49,7 @@ public class RoundChatScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         graphics.drawCenteredString(font, "ЧАТ ТЕКУЩЕГО РАУНДА", width / 2, height / 2 - 45, 0xFFFFD98A);
-        graphics.drawCenteredString(font, "Сообщения увидят участники твоей комнаты — маньяк и выжившие.",
+        graphics.drawCenteredString(font, "Закрытый чат команды: выжившие отдельно, маньяки отдельно.",
                 width / 2, height / 2 - 28, 0xFFFFFFFF);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
