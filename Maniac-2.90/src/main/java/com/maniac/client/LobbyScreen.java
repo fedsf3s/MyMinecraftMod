@@ -57,17 +57,24 @@ public class LobbyScreen extends Screen {
 
         killerPlayer = new EditBox(font, center - 112, 157, 145, 20, Component.literal("Ник маньяка"));
         killerPlayer.setMaxLength(16);
-        killerPlayer.setHint(Component.literal("Ник игрока"));
+        killerPlayer.setHint(Component.literal("Ники через запятую"));
         addRenderableWidget(killerPlayer);
         addRenderableWidget(Button.builder(Component.literal("Назначить"),
                 b -> send("KILLER_PLAYER", killerPlayer.getValue())).bounds(center + 38, 157, 74, 20).build());
 
+        addRenderableWidget(Button.builder(Component.literal("1 маньяк"),
+                b -> send("KILLER_COUNT", "1")).bounds(center - 112, 184, 70, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("2 маньяка"),
+                b -> send("KILLER_COUNT", "2")).bounds(center - 38, 184, 70, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("3 маньяка"),
+                b -> send("KILLER_COUNT", "3")).bounds(center + 36, 184, 76, 20).build());
+
         addRenderableWidget(Button.builder(Component.literal("НАЧАТЬ РАУНД"),
-                b -> send("START", "")).bounds(center - 112, 187, 220, 24).build());
+                b -> send("START", "")).bounds(center - 112, 210, 220, 24).build());
         addRenderableWidget(Button.builder(Component.literal("Обновить список"),
-                b -> send("LIST", "")).bounds(center - 112, 217, 108, 20).build());
+                b -> send("LIST", "")).bounds(center - 112, 240, 108, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Выйти из комнаты"),
-                b -> send("LEAVE", "")).bounds(center + 4, 217, 108, 20).build());
+                b -> send("LEAVE", "")).bounds(center + 4, 240, 108, 20).build());
     }
 
     private void send(String action, String value) {
@@ -89,14 +96,15 @@ public class LobbyScreen extends Screen {
         graphics.drawString(font, "Код для входа", width / 2 - 112, 80, 0xFFFFFFFF);
         graphics.drawCenteredString(font, "Тип маньяка: " + displayKiller(killerChoice),
                 width / 2, 115, 0xFFFFC45B);
-        graphics.drawString(font, "Ник игрока, которого назначить маньяком", width / 2 - 112, 146, 0xFFFFFFFF);
-        graphics.drawString(font, serverMessage, width / 2 - 112, 246, 0xFFFFFFFF);
+        graphics.drawString(font, "Ники маньяков через запятую (до 3)", width / 2 - 112, 146, 0xFFFFFFFF);
+        graphics.drawString(font, "Количество маньяков:", width / 2 - 112, 174, 0xFFFFD98A);
+        graphics.drawString(font, serverMessage, width / 2 - 112, 266, 0xFFFFFFFF);
         if (!currentRoomCode.isEmpty()) {
-            graphics.drawString(font, "Код комнаты: " + currentRoomCode, width / 2 - 112, 260, 0xFF8FE39A);
-            graphics.drawString(font, "Игроки: " + members, width / 2 - 112, 274, 0xFFFFFFFF);
+            graphics.drawString(font, "Код комнаты: " + currentRoomCode, width / 2 - 112, 280, 0xFF8FE39A);
+            graphics.drawString(font, "Игроки: " + members, width / 2 - 112, 294, 0xFFFFFFFF);
         }
-        graphics.drawString(font, "Открытые комнаты:", width / 2 - 112, 290, 0xFFFFD98A);
-        int y = 304;
+        graphics.drawString(font, "Открытые комнаты:", width / 2 - 112, 310, 0xFFFFD98A);
+        int y = 324;
         for (String line : roomList.split("\n")) {
             if (y > height - 12) break;
             graphics.drawString(font, line, width / 2 - 112, y, 0xFFFFFFFF);
