@@ -195,8 +195,11 @@ public final class RoomManager {
             if (selectedKillers.size() >= actualKillerCount) break;
             if (!selectedKillers.contains(candidate.getUUID())) selectedKillers.add(candidate.getUUID());
         }
-        if (online.size() - selectedKillers.size() < 1) {
-            sendState(player, "Нужен хотя бы один выживший.", room);
+        long selectedBotSurvivors = bots.stream().filter(bot ->
+                "SURVIVOR".equals(bot.getPersistentData().getString("ManiacRole"))).count();
+        long onlineSurvivors = online.size() - selectedKillers.size();
+        if (onlineSurvivors + selectedBotSurvivors < 1) {
+            sendState(player, "Нужен хотя бы один выживший. Добавь бота-выжившего командой /maniac bot survivor.", room);
             return;
         }
         String killerType = room.choice.equals("random")
