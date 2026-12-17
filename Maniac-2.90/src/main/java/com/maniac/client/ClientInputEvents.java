@@ -26,6 +26,8 @@ public final class ClientInputEvents {
             "key.maniac.ability_grab", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, "key.categories.maniac");
     public static final KeyMapping ABILITY_FAKE = new KeyMapping(
             "key.maniac.ability_fake", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.maniac");
+    public static final KeyMapping ABILITY_REVEAL = new KeyMapping(
+            "key.maniac.ability_reveal", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.maniac");
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
@@ -39,10 +41,11 @@ public final class ClientInputEvents {
             mc.setScreen(new RoundChatScreen());
         }
         if (mc.player != null && mc.screen == null) {
-            if (ABILITY_TRAP.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(0));
-            if (ABILITY_INVIS.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(1));
-            if (ABILITY_GRAB.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(2));
-            if (ABILITY_FAKE.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(3));
+            if (ABILITY_INVIS.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(0));
+            if (ABILITY_TRAP.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(2));
+            if (ABILITY_GRAB.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(3));
+            if (ABILITY_FAKE.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(4));
+            if (ABILITY_REVEAL.consumeClick()) ModNetwork.CHANNEL.sendToServer(new ModNetwork.AbilityPacket(1));
         }
     }
     private ClientInputEvents() {}
