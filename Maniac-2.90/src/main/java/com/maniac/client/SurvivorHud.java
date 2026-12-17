@@ -42,14 +42,15 @@ public final class SurvivorHud {
         if (filled > 0) graphics.fill(barX, barY, barX + filled, barY + 7, 0xFF65C86E);
         graphics.drawString(mc.font, Math.max(0, Math.min(50, stamina)) + "/50", 108, 36, 0xFFFFFFFF, true);
 
-        // Four circular quick slots: killer abilities or survivor items, bottom-right.
+        // Four survivor item slots; five killer ability slots.
         int slotSize = 22;
         int gap = 5;
-        int startX = width - (4 * slotSize + 3 * gap) - 10;
+        int slotCount = "KILLER".equals(role) ? 5 : 4;
+        int startX = width - (slotCount * slotSize + (slotCount - 1) * gap) - 10;
         int y = height - slotSize - 12;
         if ("KILLER".equals(role)) {
-            String[] keys = {"Z", "X", "C", "V"};
-            for (int i = 0; i < 4; i++) {
+            String[] keys = {"X", "B", "Z", "C", "V"};
+            for (int i = 0; i < 5; i++) {
                 int x = startX + i * (slotSize + gap);
                 drawCircle(graphics, x, y, slotSize);
                 graphics.drawCenteredString(mc.font, keys[i], x + slotSize / 2, y + 7, 0xFFFFD27A);
