@@ -4,6 +4,8 @@ import com.maniac.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +19,7 @@ public final class KillerAbilityManager {
             killer.displayClientMessage(Component.literal("Способности доступны только маньяку."), true);
             return;
         }
-        if (ability < 0 || ability > 3) return;
+        if (ability < 0 || ability > 4) return;
         long now = killer.level().getGameTime();
         String key = "ManiacAbilityCooldown" + ability;
         long readyAt = killer.getPersistentData().getLong(key);
@@ -28,16 +30,32 @@ public final class KillerAbilityManager {
         }
 
         boolean success = switch (ability) {
-            case 0 -> placeTrap(killer);
-            case 1 -> invisibility(killer);
-            case 2 -> pullSurvivor(killer);
-            case 3 -> placeFakeGenerator(killer);
+            case 0 -> invisibility(killer);
+            case 1 -> revealAndScare(killer);
+            case 2 -> placeTrap(killer);
+            case 3 -> pullSurvivor(killer);
+            case 4 -> placeFakeGenerator(killer);
             default -> false;
         };
         if (success) {
             killer.getPersistentData().putLong(key, now + COOLDOWN_TICKS);
             killer.displayClientMessage(Component.literal("Способность использована. Перезарядка 35 сек."), true);
         }
+    }
+
+
+    private static boolean revealAndScare(ServerPlayer killer) {
+        int count = 0;
+        for (Player target : killer.level().getEntitiesOfClass(Player.class, killer.getBoundingBox().inflate(64.0D),
+                p -> p != killer && !p.isSpectator()
+                        && "SURVIVOR".equals(p.getPersistentData().getString("ManiacRole")))) {
+            target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 160, 0, false, true, true));
+            target.displayClientMessage(Component.literal("§c§lМАНЬЯК ВИДИТ ТЕБЯ!"), true);
+            target.level().playSound(null, target.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.0F, 0.65F);
+            count++;
+        }
+        killer.displayClientMessage(Component.literal(count == 0 ? "Выживших поблизости нет." : "Все выжившие подсвечены!"), true);
+        return count > 0;
     }
 
     private static boolean placeTrap(ServerPlayer killer) {
@@ -58,7 +76,7 @@ public final class KillerAbilityManager {
     }
 
     private static boolean pullSurvivor(ServerPlayer killer) {
-        Player target = killer.level().getEntitiesOfClass(Player.class, killer.getBoundingBox().inflate(6.0D),
+        Player target = killer.level().getEntitiesOfClass(Player.class, killer.getBoundingBox().inflate(8.0D),
                         p -> p != killer && !p.isSpectator()
                                 && "SURVIVOR".equals(p.getPersistentData().getString("ManiacRole")))
                 .stream().min((a, b) -> Double.compare(a.distanceToSqr(killer), b.distanceToSqr(killer)))
@@ -68,7 +86,7 @@ public final class KillerAbilityManager {
             return false;
         }
         Vec3 pull = killer.position().subtract(target.position()).normalize();
-        target.push(pull.x * 1.8D, 0.35D, pull.z * 1.8D);
+        target.push(pull.x * 2.5D, 0.55D, pull.z * 2.5D);
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 35, 1));
         return true;
     }
