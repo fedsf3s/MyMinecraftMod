@@ -27,16 +27,23 @@ jobs:
         run: |
           cd experimental/KitsuneManiacForge
           tar -xf KitsuneManiacForge_Forge_1.20.1_Source.tar.xz
-      - name: Inspect mod source layout
+      - name: Inspect source files
         run: |
-          cd experimental/KitsuneManiacForge
-          echo "=== SOURCE ARCHIVE ==="
-          tar -tf KitsuneManiacForge_Forge_1.20.1_Source.tar.xz | head -80
-          cd KitsuneManiacForge
-          echo "=== JAVA AND RESOURCE FILES ==="
-          find src/main -type f | sort | head -160
+          cd experimental/KitsuneManiacForge/KitsuneManiacForge
+          echo "=== SOURCE TREE ==="
+          find src/main -type f | sort | head -200 || true
           echo "=== MOD METADATA ==="
-          find src/main/resources -name mods.toml -exec cat {} \\\;
+          find src/main/resources -name mods.toml -exec cat {} \; || true
+      - name: Upload extracted source for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitsunemaniac-source-review
+          path: |
+            experimental/KitsuneManiacForge/KitsuneManiacForge/src
+            experimental/KitsuneManiacForge/KitsuneManiacForge/build.gradle
+            experimental/KitsuneManiacForge/KitsuneManiacForge/gradle.properties
+          if-no-files-found: warn
+          retention-days: 7
       - name: Build Forge mod
         run: |
           cd experimental/KitsuneManiacForge/KitsuneManiacForge
