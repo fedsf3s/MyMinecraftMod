@@ -98,7 +98,7 @@ public final class RoomManager {
             return;
         }
         room.choice = choice;
-        if ("random".equals(choice)) room.killerUuid = null;
+        if ("random".equals(choice)) room.killerUuids.clear();
         broadcast(room, "Тип маньяка: " + displayKiller(choice));
     }
 
@@ -272,7 +272,8 @@ public final class RoomManager {
         private final String name;
         private final List<UUID> members = new ArrayList<>();
         private UUID host;
-        private UUID killerUuid;
+        private final List<UUID> killerUuids = new ArrayList<>();
+        private int killerCount = 1;
         private String choice = "random";
         private boolean started;
         private Room(String code, String name) { this.code = code; this.name = name; }
