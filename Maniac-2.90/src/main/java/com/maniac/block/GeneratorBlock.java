@@ -90,10 +90,12 @@ public class GeneratorBlock extends Block {
         GeneratorProgressData progress = GeneratorProgressData.get(serverLevel);
         if (!progress.markCompleted(serverLevel, pos)) return;
         int completed = Math.min(6, progress.getCompletedCount());
-        Component message = Component.literal(completed + " из 6 генераторов выполнено!");
+        int remaining = Math.max(0, 6 - completed);
+        Component message = Component.literal(completed + " из 6 генераторов починено! Осталось: " + remaining);
         for (ServerPlayer online : serverLevel.getServer().getPlayerList().getPlayers()) {
             if ("SURVIVOR".equals(online.getPersistentData().getString("ManiacRole"))) {
-                online.displayClientMessage(message, true);
+                online.displayClientMessage(message, false);
+                com.maniac.network.ModNetwork.sendGeneratorCount(online, completed);
             }
         }
     }
