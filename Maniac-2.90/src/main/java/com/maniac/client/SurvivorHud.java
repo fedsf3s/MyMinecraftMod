@@ -16,6 +16,8 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = ManiacMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class SurvivorHud {
     private static long scareUntilMillis = 0L;
+    private static int completedGenerators = 0;
+    public static void setGeneratorCount(int count) { completedGenerators = Math.max(0, Math.min(6, count)); }
     public static void triggerScare() { scareUntilMillis = System.currentTimeMillis() + 1100L; }
     @SubscribeEvent
     public static void register(RegisterGuiOverlaysEvent event) {
@@ -39,6 +41,13 @@ public final class SurvivorHud {
             graphics.fill(0, 0, width, height, 0xB8A00000);
             graphics.drawCenteredString(mc.font, "!!! МАНЬЯК !!!", width / 2, height / 2 - 18, 0xFFFF3333);
             graphics.drawCenteredString(mc.font, "ОН НАШЁЛ ТЕБЯ", width / 2, height / 2 + 2, 0xFFFFFFFF);
+        }
+
+        // Generator objective counter for survivors.
+        if ("SURVIVOR".equals(role)) {
+            graphics.drawString(mc.font,
+                    "Генераторы: " + completedGenerators + "/6  Осталось: " + (6 - completedGenerators),
+                    10, 54, 0xFFFFD98A, true);
         }
 
         // Match status: top-left corner.
