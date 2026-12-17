@@ -45,6 +45,11 @@ public class GeneratorBlock extends Block {
                 player.displayClientMessage(Component.literal(
                         next.getValue(RUNNING) ? "Генератор работает." : "Генератор остановлен."), true);
             } else if (held.is(ModItems.FUEL_CAN.get())) {
+                if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+                    com.maniac.events.GeneratorFuelingManager.start(serverPlayer, pos);
+                }
+                return InteractionResult.CONSUME;
+                /* legacy instant-refuel path retained below for reference
                 if (!(level instanceof ServerLevel serverLevel)) return InteractionResult.CONSUME;
                 int canPercent = FuelCanItem.getFuelPercent(held);
                 int current = GeneratorProgressData.get(serverLevel).getFuelPercent(serverLevel, pos);
@@ -66,6 +71,7 @@ public class GeneratorBlock extends Block {
                 } else {
                     player.displayClientMessage(Component.literal("Заправка генератора: " + filled + "% / 100%"), true);
                 }
+                */
             } else if (state.getValue(FUELED)) {
                 player.displayClientMessage(Component.literal(
                         "Зажми Shift и нажми ПКМ, чтобы начать ремонт мини-игрой."), true);
