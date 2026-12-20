@@ -1,0 +1,39 @@
+name: Build MANIAC Fabric 1.21.1
+on:
+  push:
+    paths:
+      - 'MANIAC_Fabric_1.21.1/**'
+      - 'MANIAC_ResourcePack_1.21.1/**'
+      - '.github/workflows/build-maniac-fabric-1.21.1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+      - name: Build mod
+        working-directory: MANIAC_Fabric_1.21.1
+        run: gradle build
+      - name: Package resource pack
+        run: |
+          cd MANIAC_ResourcePack_1.21.1
+          zip -r ../MANIAC_ResourcePack_1.21.1.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MANIAC-Fabric-1.21.1-JAR
+          path: MANIAC_Fabric_1.21.1/build/libs/*.jar
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MANIAC-ResourcePack-1.21.1
+          path: MANIAC_ResourcePack_1.21.1.zip
+          retention-days: 30
