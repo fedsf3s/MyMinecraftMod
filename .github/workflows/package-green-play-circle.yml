@@ -1,0 +1,29 @@
+name: Package Floating Green Play Button
+on:
+  push:
+    paths:
+      - 'Green_Play_Button_Circle_1.21.1/**'
+      - '.github/workflows/package-green-play-circle.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate datapack
+        run: |
+          test -f Green_Play_Button_Circle_1.21.1/pack.mcmeta
+          test -f Green_Play_Button_Circle_1.21.1/data/green_play/function/load.mcfunction
+          python -m json.tool Green_Play_Button_Circle_1.21.1/pack.mcmeta >/dev/null
+          python -m json.tool Green_Play_Button_Circle_1.21.1/data/green_play/advancement/press_button.json >/dev/null
+      - name: Package ZIP
+        run: |
+          cd Green_Play_Button_Circle_1.21.1
+          zip -r ../Green_Play_Button_Circle_1.21.1.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Green_Play_Button_Circle_1.21.1
+          path: Green_Play_Button_Circle_1.21.1.zip
+          retention-days: 30
