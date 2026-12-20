@@ -1,0 +1,16 @@
+{
+  "criteria": {
+    "press": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:interaction",
+          "nbt": "{Tags:[\"green_play_button\"]}"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "green_play:play"
+  }
+}
