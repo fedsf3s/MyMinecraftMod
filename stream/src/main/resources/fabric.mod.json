@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "narsultanstream",
+  "version": "${version}",
+  "name": "NAR SULTAN STREAM",
+  "description": "Twitch chat events for Minecraft 1.21.1. Configurable, rate-limited and permission-aware.",
+  "authors": ["NAR SULTAN"],
+  "environment": "*",
+  "entrypoints": { "main": ["ru.narsultan.stream.NarSultanStream"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
+}
