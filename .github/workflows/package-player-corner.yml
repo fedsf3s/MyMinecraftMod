@@ -1,0 +1,25 @@
+name: Package Player Corner Datapack
+on:
+  push:
+    paths:
+      - 'Players_Corner_1.21.1/**'
+      - '.github/workflows/package-player-corner.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and package
+        run: |
+          test -f Players_Corner_1.21.1/pack.mcmeta
+          python -m json.tool Players_Corner_1.21.1/pack.mcmeta >/dev/null
+          cd Players_Corner_1.21.1
+          zip -r ../Players_Corner_1.21.1.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Players_Corner_1.21.1
+          path: Players_Corner_1.21.1.zip
+          retention-days: 30
