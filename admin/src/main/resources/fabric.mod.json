@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "narsultan_admin",
+  "version": "${version}",
+  "name": "NAR SULTAN ADMIN",
+  "description": "Admin control panel for singleplayer worlds and servers where you have permission.",
+  "authors": ["NAR SULTAN"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["ru.narsultan.admin.NarSultanAdmin"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
