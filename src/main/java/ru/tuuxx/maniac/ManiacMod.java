@@ -12,7 +12,7 @@ public class ManiacMod implements ModInitializer {
  private static Item registerItem(String name) {
   Identifier id=Identifier.of(MOD_ID,name);
   RegistryKey<Item> key=RegistryKey.of(RegistryKeys.ITEM,id);
-  return Registry.register(Registries.ITEM,key,new Item(new Item.Settings().registryKey(key).maxCount(1)));
+  return Registry.register(Registries.ITEM,key,new Item(new Item.Settings().maxCount(1)));
  }
  public static final Item CROWBAR=registerItem("crowbar");
  public static final Item MEDKIT=registerItem("medkit");
