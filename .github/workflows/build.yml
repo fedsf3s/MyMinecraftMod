@@ -1,5 +1,7 @@
 name: Build Maniac
 on:
+  pull_request:
+    branches: [ "main" ]
   push:
     branches: [ "maniac-crowbar-fabric-1.21.1" ]
   workflow_dispatch:
