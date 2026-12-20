@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"maniac","version":"${version}","name":"Maniac","description":"Horror survival mod prototype","authors":["Tuuxx"],"environment":"*","entrypoints":{"main":["ru.tuuxx.maniac.ManiacMod"],"client":["ru.tuuxx.maniac.client.ManiacClient"]},"depends":{"fabricloader":">=0.16.0","minecraft":"1.21.1","java":">=21","fabric-api":"*"}}
