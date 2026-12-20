@@ -1,0 +1,29 @@
+name: Package Green Play Datapack Fixed
+on:
+  push:
+    paths:
+      - 'Green_Play_Button_1.21.1/**'
+      - '.github/workflows/package-green-play-datapack-fixed.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate datapack files
+        run: |
+          test -f Green_Play_Button_1.21.1/pack.mcmeta
+          test -f Green_Play_Button_1.21.1/data/green_play/function/load.mcfunction
+          python -m json.tool Green_Play_Button_1.21.1/pack.mcmeta >/dev/null
+          python -m json.tool Green_Play_Button_1.21.1/data/green_play/advancement/press_button.json >/dev/null
+      - name: Create datapack ZIP with pack.mcmeta at archive root
+        run: |
+          cd Green_Play_Button_1.21.1
+          zip -r ../Green_Play_Button_1.21.1.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Green_Play_Button_1.21.1_FIXED
+          path: Green_Play_Button_1.21.1.zip
+          retention-days: 30
