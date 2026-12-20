@@ -8,7 +8,7 @@ import org.lwjgl.glfw.GLFW;
 public class ManiacClient implements ClientModInitializer {
  private KeyBinding lobbyKey;
  public void onInitializeClient() {
-  lobbyKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.maniac.open_lobby",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_RIGHT_SHIFT,KeyBinding.Category.MISC));
+  lobbyKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.maniac.open_lobby",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_RIGHT_SHIFT,KeyBinding.MISC_CATEGORY));
   ClientTickEvents.END_CLIENT_TICK.register(client->{while(lobbyKey.wasPressed()){if(client.currentScreen==null)client.setScreen(new ManiacLobbyScreen());}});
  }
 }
