@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="oldhousestory"
+version="0.1.0"
+displayName="OldHouseStory"
+authors="Tuuxx"
+description='''A standalone Minecraft horror story mod with custom NPCs, dialogue and interactive story events.'''
+
+[[dependencies.oldhousestory]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.oldhousestory]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.22)"
+ordering="NONE"
+side="BOTH"
