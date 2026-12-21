@@ -1,0 +1,12 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+version = rootProject.mod_version
+group = 'com.tuux.oldhouse'
+base { archivesName = 'OldHouseStory' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = rootProject.neo_version
+    runs { client { client() }; server { server(); programArgument '--nogui' } }
+    mods { oldhousestory { sourceSet sourceSets.main } }
+}
