@@ -43,10 +43,17 @@ public final class ModNetwork {
                 .encoder(CompleteRepairPacket::encode).decoder(CompleteRepairPacket::new).consumerMainThread(CompleteRepairPacket::handle).add();
         CHANNEL.messageBuilder(GeneratorCountPacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(GeneratorCountPacket::encode).decoder(GeneratorCountPacket::new).consumerMainThread(GeneratorCountPacket::handle).add();
+        CHANNEL.messageBuilder(PlayerHudStatePacket.class, packetId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PlayerHudStatePacket::encode).decoder(PlayerHudStatePacket::new).consumerMainThread(PlayerHudStatePacket::handle).add();
     }
 
     public static void sendGeneratorCount(ServerPlayer player, int completed) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GeneratorCountPacket(completed));
+    }
+
+    public static void sendPlayerHudState(ServerPlayer player, String role, int lives, int stamina) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new PlayerHudStatePacket(role, lives, stamina));
     }
 
     public static void sendScare(ServerPlayer player) {
@@ -125,6 +132,32 @@ public final class ModNetwork {
         public void handle(Supplier<NetworkEvent.Context> supplier) {
             NetworkEvent.Context context = supplier.get();
             context.enqueueWork(() -> com.maniac.client.SurvivorHud.setGeneratorCount(completed));
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static class PlayerHudStatePacket {
+        private final String role;
+        private final int lives;
+        private final int stamina;
+        public PlayerHudStatePacket(String role, int lives, int stamina) {
+            this.role = role == null ? "" : role;
+            this.lives = Math.max(0, Math.min(3, lives));
+            this.stamina = Math.max(0, Math.min(50, stamina));
+        }
+        public PlayerHudStatePacket(FriendlyByteBuf buffer) {
+            role = buffer.readUtf(16);
+            lives = Math.max(0, Math.min(3, buffer.readInt()));
+            stamina = Math.max(0, Math.min(50, buffer.readInt()));
+        }
+        public void encode(FriendlyByteBuf buffer) {
+            buffer.writeUtf(role, 16);
+            buffer.writeInt(lives);
+            buffer.writeInt(stamina);
+        }
+        public void handle(Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> com.maniac.client.SurvivorHud.updatePlayerState(role, lives, stamina));
             context.setPacketHandled(true);
         }
     }
