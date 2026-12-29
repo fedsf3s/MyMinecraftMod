@@ -20,11 +20,16 @@ public final class ManiacRound {
     public static UUID getKiller() { return killer; }
 
     public static boolean start(Collection<ServerPlayer> players) {
-        if (active || players.size() < 2) return false;
+        if (players.size() < 2) return false;
         ServerPlayer[] list = players.toArray(ServerPlayer[]::new);
-        killer = list[ThreadLocalRandom.current().nextInt(list.length)].getUUID();
+        return start(players, list[ThreadLocalRandom.current().nextInt(list.length)]);
+    }
+
+    public static boolean start(Collection<ServerPlayer> players, ServerPlayer selectedKiller) {
+        if (active || players.size() < 2 || !players.contains(selectedKiller)) return false;
+        killer = selectedKiller.getUUID();
         active = true;
-        for (ServerPlayer player : list) {
+        for (ServerPlayer player : players) {
             boolean isKiller = player.getUUID().equals(killer);
             player.getPersistentData().putString(ROLE_KEY, isKiller ? "killer" : "survivor");
             player.getPersistentData().putBoolean(ROUND_KEY, true);
