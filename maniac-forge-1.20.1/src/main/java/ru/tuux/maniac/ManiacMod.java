@@ -4,6 +4,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import ru.tuux.maniac.registry.ManiacItems;
+import ru.tuux.maniac.network.ManiacNetwork;
 
 @Mod(ManiacMod.MOD_ID)
 public final class ManiacMod {
@@ -11,5 +12,6 @@ public final class ManiacMod {
     public ManiacMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ManiacItems.ITEMS.register(bus);
+        ManiacNetwork.register();
     }
 }
