@@ -47,7 +47,6 @@ public class GeneratorBlock extends Block {
             if (!level.isClientSide) {
                 level.setBlock(pos, state.setValue(WORKING, true), 3);
                 player.sendSystemMessage(Component.literal("§aГенератор запущен!"));
-                level.players().forEach(p -> p.sendSystemMessage(Component.literal("§bОдин из генераторов запущен!")));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
