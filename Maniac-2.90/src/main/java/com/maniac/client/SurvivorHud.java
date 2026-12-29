@@ -17,8 +17,24 @@ import net.minecraftforge.fml.common.Mod;
 public final class SurvivorHud {
     private static long scareUntilMillis = 0L;
     private static int completedGenerators = 0;
-    public static void setGeneratorCount(int count) { completedGenerators = Math.max(0, Math.min(6, count)); }
-    public static void triggerScare() { scareUntilMillis = System.currentTimeMillis() + 1100L; }
+    private static String syncedRole = "";
+    private static int syncedLives = 3;
+    private static int syncedStamina = 50;
+
+    public static void setGeneratorCount(int count) {
+        completedGenerators = Math.max(0, Math.min(6, count));
+    }
+
+    public static void updatePlayerState(String role, int lives, int stamina) {
+        syncedRole = role == null ? "" : role;
+        syncedLives = Math.max(0, Math.min(3, lives));
+        syncedStamina = Math.max(0, Math.min(50, stamina));
+    }
+
+    public static void triggerScare() {
+        scareUntilMillis = System.currentTimeMillis() + 1100L;
+    }
+
     @SubscribeEvent
     public static void register(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "maniac_survivor_hud", SurvivorHud::render);
@@ -28,14 +44,12 @@ public final class SurvivorHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
 
-        // The match HUD must stay hidden in the lobby and outside an active round.
-        String role = mc.player.getPersistentData().getString("ManiacRole");
+        // Role, lives and stamina are sent by the server; player persistent NBT is server-only.
+        String role = syncedRole;
         if (!"KILLER".equals(role) && !"SURVIVOR".equals(role)) return;
 
-        int lives = mc.player.getPersistentData().contains("ManiacLives")
-                ? mc.player.getPersistentData().getInt("ManiacLives") : 3;
-        int stamina = mc.player.getPersistentData().contains("ManiacStamina")
-                ? mc.player.getPersistentData().getInt("ManiacStamina") : 50;
+        int lives = syncedLives;
+        int stamina = syncedStamina;
 
         if (System.currentTimeMillis() < scareUntilMillis) {
             graphics.fill(0, 0, width, height, 0xB8A00000);
@@ -43,14 +57,12 @@ public final class SurvivorHud {
             graphics.drawCenteredString(mc.font, "ОН НАШЁЛ ТЕБЯ", width / 2, height / 2 + 2, 0xFFFFFFFF);
         }
 
-        // Generator objective counter for survivors.
         if ("SURVIVOR".equals(role)) {
             graphics.drawString(mc.font,
                     "Генераторы: " + completedGenerators + "/6  Осталось: " + (6 - completedGenerators),
                     10, 54, 0xFFFFD98A, true);
         }
 
-        // Match status: top-left corner.
         graphics.drawString(mc.font, "Жизни: " + Math.max(0, lives), 10, 10, 0xFFFFFFFF, true);
         graphics.drawString(mc.font, "Выносливость", 10, 25, 0xFFFFFFFF, true);
         int barX = 10, barY = 38, barWidth = 92;
@@ -59,7 +71,6 @@ public final class SurvivorHud {
         if (filled > 0) graphics.fill(barX, barY, barX + filled, barY + 7, 0xFF65C86E);
         graphics.drawString(mc.font, Math.max(0, Math.min(50, stamina)) + "/50", 108, 36, 0xFFFFFFFF, true);
 
-        // Four survivor item slots; five killer ability slots.
         int slotSize = 22;
         int gap = 5;
         int slotCount = "KILLER".equals(role) ? 5 : 4;
