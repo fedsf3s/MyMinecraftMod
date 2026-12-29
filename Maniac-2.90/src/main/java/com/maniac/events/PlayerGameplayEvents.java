@@ -1,10 +1,12 @@
 package com.maniac.events;
 
 import com.maniac.ManiacMod;
+import com.maniac.network.ModNetwork;
 import com.maniac.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
@@ -35,6 +37,13 @@ public final class PlayerGameplayEvents {
             if (stamina <= 0) { stamina = 0; player.setSprinting(false); }
         } else if (player.tickCount % 2 == 0 && stamina < 50) stamina++;
         data.putInt(STAMINA, stamina);
+
+        // Persistent player NBT is not automatically mirrored to the client.
+        // Send the authoritative role/lives/stamina state at 4 updates per second.
+        if (player instanceof ServerPlayer serverPlayer && player.tickCount % 5 == 0) {
+            ModNetwork.sendPlayerHudState(serverPlayer, data.getString("ManiacRole"),
+                    data.getInt(LIVES), stamina);
+        }
 
         boolean holding = player.getMainHandItem().is(ModItems.FLASHLIGHT.get())
                 || player.getOffhandItem().is(ModItems.FLASHLIGHT.get());
