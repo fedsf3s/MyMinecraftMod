@@ -1,7 +1,8 @@
 {
   "variants": {
-    "fuelled=false,working=false": { "model": "maniac:block/generator" },
-    "fuelled=true,working=false": { "model": "maniac:block/generator_fuelled" },
-    "fuelled=true,working=true": { "model": "maniac:block/generator_working" }
+    "fuelled=false,repairing=false,working=false": { "model": "maniac:block/generator" },
+    "fuelled=true,repairing=false,working=false": { "model": "maniac:block/generator_fuelled" },
+    "fuelled=true,repairing=true,working=false": { "model": "maniac:block/generator_fuelled" },
+    "fuelled=true,repairing=false,working=true": { "model": "maniac:block/generator_working" }
   }
 }
