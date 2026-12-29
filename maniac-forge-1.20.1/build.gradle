@@ -1,0 +1,22 @@
+plugins { id 'eclipse'; id 'idea'; id 'maven-publish'; id 'net.minecraftforge.gradle' version '[6.0,6.2)' }
+
+group = 'ru.tuux.maniac'
+version = '3.0.0'
+archivesBaseName = 'Maniac'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    copyIdeResources = true
+    runs {
+        configureEach { workingDirectory project.file('run'); property 'forge.logging.console.level', 'debug'; mods { maniac { source sourceSets.main } } }
+        client {}
+        server { args '--nogui' }
+    }
+}
+
+repositories { mavenCentral() }
+dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.4.29' }
+
+jar { manifest { attributes(['Specification-Title':'Maniac','Specification-Vendor':'Tuuux','Specification-Version':'3','Implementation-Title':project.name,'Implementation-Version':project.jar.archiveVersion]) } }
