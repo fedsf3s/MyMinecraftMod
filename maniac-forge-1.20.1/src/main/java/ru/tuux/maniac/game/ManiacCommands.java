@@ -5,10 +5,12 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import ru.tuux.maniac.ManiacMod;
+import ru.tuux.maniac.registry.ManiacItems;
 
 @Mod.EventBusSubscriber(modid = ManiacMod.MOD_ID)
 public final class ManiacCommands {
@@ -36,6 +38,18 @@ public final class ManiacCommands {
                 ServerPlayer p = ctx.getSource().getPlayerOrException();
                 String role = ManiacRound.role(p);
                 ctx.getSource().sendSuccess(() -> Component.literal(role.isEmpty() ? "Ты сейчас не участвуешь в раунде." : "Твоя роль: " + role), false);
+                return 1;
+            }))
+            .then(Commands.literal("kit").executes(ctx -> {
+                ServerPlayer p = ctx.getSource().getPlayerOrException();
+                if (!"survivor".equals(ManiacRound.role(p))) {
+                    ctx.getSource().sendFailure(Component.literal("Набор доступен только выжившим в активном раунде."));
+                    return 0;
+                }
+                p.getInventory().add(new ItemStack(ManiacItems.CROWBAR.get()));
+                p.getInventory().add(new ItemStack(ManiacItems.MEDKIT.get()));
+                p.getInventory().add(new ItemStack(ManiacItems.FUEL_CANISTER.get()));
+                ctx.getSource().sendSuccess(() -> Component.literal("§aТы получил лом, аптечку и канистру."), false);
                 return 1;
             }))
         );
