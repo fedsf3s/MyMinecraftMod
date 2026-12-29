@@ -1,6 +1,8 @@
 {
   "key.maniac.open_lobby": "Открыть лобби MANIAC",
   "key.categories.maniac": "MANIAC",
+  "block.maniac.generator": "Генератор",
+  "item.maniac.generator": "Генератор",
   "item.maniac.crowbar": "Лом",
   "item.maniac.medkit": "Аптечка",
   "item.maniac.fuel_canister": "Канистра"
