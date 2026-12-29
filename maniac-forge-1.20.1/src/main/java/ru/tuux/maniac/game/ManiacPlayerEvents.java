@@ -16,7 +16,7 @@ public final class ManiacPlayerEvents {
 
     @SubscribeEvent
     public static void clonePlayer(PlayerEvent.Clone event) {
-        event.getEntity().getPersistentData().putAll(event.getOriginal().getPersistentData());
+        event.getEntity().getPersistentData().merge(event.getOriginal().getPersistentData());
     }
 
     @SubscribeEvent
