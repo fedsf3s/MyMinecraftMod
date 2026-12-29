@@ -40,7 +40,7 @@ public class GeneratorBlock extends Block {
 
         if (!state.getValue(FUELLED) && !state.getValue(REPAIRING) && !state.getValue(WORKING)
                 && held.is(ManiacItems.FUEL_CANISTER.get())
-                && held.getOrCreateTag().getBoolean("Filled")) {
+                ) {
             if (!level.isClientSide) {
                 level.setBlock(pos, state.setValue(FUELLED, true), 3);
                 if (!player.getAbilities().instabuild) held.shrink(1);
