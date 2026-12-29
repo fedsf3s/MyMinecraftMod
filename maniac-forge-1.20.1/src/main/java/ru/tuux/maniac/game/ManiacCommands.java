@@ -40,6 +40,18 @@ public final class ManiacCommands {
                 ctx.getSource().sendSuccess(() -> Component.literal(role.isEmpty() ? "Ты сейчас не участвуешь в раунде." : "Твоя роль: " + role), false);
                 return 1;
             }))
+            .then(Commands.literal("lobby").executes(ctx -> {
+                var players = ctx.getSource().getServer().getPlayerList().getPlayers();
+                ctx.getSource().sendSuccess(() -> Component.literal("§6§lMANIAC — ЛОББИ"), false);
+                ctx.getSource().sendSuccess(() -> Component.literal("§7Игроков в комнате: §f" + players.size() + "§7/10"), false);
+                for (ServerPlayer online : players) {
+                    String role = ManiacRound.role(online);
+                    String status = role.isEmpty() ? "§aОжидает" : ("killer".equals(role) ? "§cМаньяк" : "§bВыживший");
+                    ctx.getSource().sendSuccess(() -> Component.literal("§f• " + online.getGameProfile().getName() + " §8— " + status), false);
+                }
+                ctx.getSource().sendSuccess(() -> Component.literal("§7Список показывает тебя и всех друзей, подключённых к этому серверу."), false);
+                return 1;
+            }))
             .then(Commands.literal("kit").executes(ctx -> {
                 ServerPlayer p = ctx.getSource().getPlayerOrException();
                 if (!"survivor".equals(ManiacRound.role(p))) {
